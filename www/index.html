@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODcyNTQyNDUzMTYzODE1NDM4OSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzk2NmM2OWU4MjcxZjMyOGZfdGFzbGltX2FsbmlxYXQuaHRtbC0yODgifSwiZXhwIjoxNzk2NTY0NjE3LCJpYXQiOjE3OTY1NjEwMTcsImFsZyI6IlJTMjU2In0.NLGkOn3mf65jBZEAiVd1E3E1tn_sVKevW4vuiqDb43J8zjeL-5Cxu3mm5My-y5MC0rzxbH-f5jjuRyD616S1kp6V1qzUsnSDcJrj8iM3ensaNPYesthPbQbcp5LnQPw8_0SWRfEPJqYEGAfHgd3Eddfu3YyNOsIYgOsKGGOT-0Ukc2PEooShsrY8d_jXEcIo1P-gobdAvf9oE0IPzsxGtfTqxrtM-J3p6_Ig21_DFCEOz3nTtwA4HAj7tx2z3ozrgQlLDYFR0SHIET2jhq-GAF-9-qvOY-lXf8pRiX1Riz88fRAGkgkl17r4YRQMMiSi4tijvGTwmme99ZFzqBDWgA","c_966c69e8271f328f_taslim_alniqat.html-288")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="تسليم النقاط">
+    <title>تسليم النقاط | تطبيق صب النقاط والرقمنة - الطور المتوسط</title>
+
+    <!-- Optional Arabic Font (Gracefully falls back to system Arabic fonts offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <!-- SheetJS for Excel (.xlsx) & JSZip for Android Packaging (.zip) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer=""></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer="" crossorigin="anonymous"></script>
+
+    <style>
+        /* =====================================================================
+           1. DESIGN TOKENS & RESET (100% Self-Contained Offline-Ready CSS)
+           ===================================================================== */
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-darker: #064e3b;
+            --primary-light: #d1fae5;
+            --primary-soft: #ecfdf5;
+            --secondary: #0284c7;
+            --secondary-light: #e0f2fe;
+            --indigo: #4f46e5;
+            --indigo-light: #e0e7ff;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            direction: rtl;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+
+        body {
+            padding-bottom: 86px;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: all 0.18s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* =====================================================================
+           2. HEADER & TOP NAVIGATION
+           ===================================================================== */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-darker) 0%, #0f172a 100%);
+            color: #ffffff;
+            padding: 16px 16px 20px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #047857);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-emerald {
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .badge-offline {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            display: inline-block;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* =====================================================================
+           3. BUTTONS SYSTEM
+           ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28); }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-indigo { background: var(--indigo); color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28); }
+        .btn-indigo:hover { background: #4338ca; }
+
+        .btn-sky { background: var(--secondary); color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28); }
+        .btn-sky:hover { background: #0369a1; }
+
+        .btn-amber { background: #f59e0b; color: #0f172a; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28); }
+        .btn-amber:hover { background: #d97706; color: #fff; }
+
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .btn-soft { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+        .btn-soft:hover { background: #e2e8f0; }
+
+        .btn-ghost-dark { background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); }
+        .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.22); }
+
+        /* =====================================================================
+           4. MAIN LAYOUT & CARDS
+           ===================================================================== */
+        .main-content {
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #fcfdfe;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 16px 18px;
+        }
+
+        /* =====================================================================
+           5. MULTI-CLASS MANAGER STRIP
+           ===================================================================== */
+        .classes-strip {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 4px 2px 10px;
+            scrollbar-width: thin;
+        }
+
+        .class-card {
+            min-width: 215px;
+            max-width: 240px;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .class-card:hover {
+            border-color: #6ee7b7;
+            transform: translateY(-2px);
+        }
+
+        .class-card.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.14);
+        }
+
+        .class-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .class-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary-darker);
+        }
+
+        .class-del-btn {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            padding: 3px 6px;
+            border-radius: 6px;
+        }
+
+        .class-del-btn:hover {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .class-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .class-stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           6. CLASS SETTINGS & LIVE STATS GRID
+           ===================================================================== */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.86rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-value.emerald { color: var(--primary-dark); }
+        .stat-value.sky { color: var(--secondary); }
+        .stat-value.amber { color: var(--amber); }
+
+        /* =====================================================================
+           7. VOICE DICTATION STUDIO PANEL
+           ===================================================================== */
+        .voice-panel {
+            display: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid #334155;
+        }
+
+        .voice-panel.open {
+            display: block;
+        }
+
+        .voice-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .voice-active-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .mic-pulse {
+            animation: micPulse 1.4s infinite;
+        }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* =====================================================================
+           8. GRADES TABLE
+           ===================================================================== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table.grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        table.grades-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.grades-table td {
+            padding: 8px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.86rem;
+        }
+
+        table.grades-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        table.grades-table tbody tr.voice-highlight {
+            background: #ecfdf5 !important;
+            outline: 2px solid var(--primary);
+        }
+
+        .name-input {
+            width: 100%;
+            min-width: 160px;
+            padding: 6px 8px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-weight: 700;
+            background: transparent;
+            color: var(--text);
+            text-align: right;
+        }
+
+        .name-input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .grade-input {
+            width: 68px;
+            padding: 6px 4px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.88rem;
+            background: #ffffff;
+            color: var(--text);
+        }
+
+        .grade-input:focus {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            outline: none;
+        }
+
+        .grade-input.invalid {
+            border-color: var(--danger);
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .remark-input {
+            width: 100%;
+            min-width: 145px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            background: #f8fafc;
+        }
+
+        .remark-input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .avg-pill {
+            display: inline-block;
+            min-width: 56px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.86rem;
+        }
+
+        .avg-pass { background: var(--primary-light); color: var(--primary-darker); }
+        .avg-fail { background: var(--danger-light); color: var(--danger); }
+        .avg-empty { background: #f1f5f9; color: #94a3b8; }
+
+        .col-test2 { display: none; }
+        .show-test2 .col-test2 { display: table-cell; }
+        .hide-test1 .col-test1 { display: none; }
+
+        /* =====================================================================
+           9. MODALS (STRICTLY HIDDEN BY DEFAULT VIA display: none)
+           ===================================================================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.2s ease;
+        }
+
+        .modal-box.modal-lg { max-width: 920px; }
+        .modal-box.modal-sm { max-width: 420px; }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-darker), #0f172a);
+            color: #ffffff;
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            color: #cbd5e1;
+            font-size: 1.3rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .modal-body {
+            padding: 18px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-footer {
+            padding: 13px 18px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* =====================================================================
+           10. AI SCANNER TABS & CAMERA FRAME
+           ===================================================================== */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .camera-stage {
+            position: relative;
+            background: #0f172a;
+            border-radius: 14px;
+            overflow: hidden;
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+        }
+
+        .camera-stage video, .camera-stage img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .camera-guide-frame {
+            position: absolute;
+            inset: 14px;
+            border: 3px dashed #34d399;
+            border-radius: 12px;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+        }
+
+        .review-split {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .review-split { grid-template-columns: 1fr; }
+        }
+
+        /* =====================================================================
+           11. ANDROID BOTTOM NAVIGATION BAR & TOASTS
+           ===================================================================== */
+        .android-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.07);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .bottom-nav-grid {
+            max-width: 680px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 64px;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .nav-btn .nav-icon {
+            padding: 3px 14px;
+            border-radius: 999px;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+        }
+
+        .nav-btn.active {
+            color: var(--primary-dark);
+        }
+
+        .nav-btn.active .nav-icon {
+            background: var(--primary-light);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            width: min(92vw, 400px);
+        }
+
+        .toast {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            border-right: 5px solid var(--primary);
+        }
+
+        .toast.error { border-right-color: var(--danger); }
+        .toast.warning { border-right-color: var(--amber); }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 8px;
+        }
+
+        .check-item {
+            background: var(--primary-soft);
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--primary-darker);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Print Styles */
+        @media print {
+            body { padding-bottom: 0; background: #fff; }
+            .no-print, .android-bottom-nav, .app-header, .voice-panel, .modal-backdrop { display: none !important; }
+            .card { border: none; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container no-print"></div>
+
+    <!-- =====================================================================
+         APP HEADER
+         ===================================================================== -->
+    <header class="app-header no-print">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">📊</div>
+                <div>
+                    <div class="brand-title">
+                        <span>تسليم النقاط</span>
+                        <span class="badge badge-emerald">الطور المتوسط • أندرويد</span>
+                        <span id="connectionBadge" class="badge badge-emerald"><span class="status-dot"></span> متصل • جاهز دون إنترنت</span>
+                    </div>
+                    <div class="brand-sub">إدارة الأقسام، مسح القوائم والنقاط بالكاميرا (AI)، الإملاء الصوتي، وتصدير إكسال للرقمنة</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-indigo" onclick="openAiScannerModal('roster')">📷 الماسح الذكي (AI)</button>
+                <button class="btn btn-sky" onclick="toggleVoiceStudio()">🎙️ الإملاء الصوتي</button>
+                <button class="btn btn-amber" onclick="openAndroidModal()">🤖 تغليف أندرويد</button>
+                <button class="btn btn-ghost-dark" onclick="openPrivacyModal()" title="سياسة الخصوصية">🛡️ الخصوصية</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CONTENT
+         ===================================================================== -->
+    <main class="container main-content">
+
+        <!-- 1. MULTI-CLASS MANAGER -->
+        <section id="sectionClasses" class="card no-print">
+            <div class="card-header">
+                <div class="card-title">🏫 إدارة الأقسام المتعددة (<span id="classesCountBadge">1</span>)</div>
+                <div class="toolbar-group">
+                    <button class="btn btn-sm btn-primary" onclick="openQuickSetupModal()">⚡ إعداد سريع للأقسام</button>
+                    <button class="btn btn-sm btn-soft" onclick="addSingleClassPrompt()">➕ قسم جديد</button>
+                    <button class="btn btn-sm btn-amber" onclick="loadDemoData()">✨ قائمة تجريبية</button>
+                    <button class="btn btn-sm btn-sky" onclick="exportAllClassesExcel()">📥 تصدير كل الأقسام (Excel)</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="classesStrip" class="classes-strip">
+                    <div class="class-card active" onclick="selectClass('cls_1796561018435_famo')">
+                        <div class="class-card-top">
+                            <span class="class-name">1م1</span>
+                            
+                        </div>
+                        <div class="class-meta">أولى متوسط • التاريخ والجغرافيا</div>
+                        <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+                        <div class="class-stats-row">
+                            <span>0 تلميذ</span>
+                            <span>0% منجز</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ACTIVE CLASS SETTINGS -->
+        <section class="card no-print">
+            <div class="card-body">
+                <div class="settings-grid">
+                    <div>
+                        <label class="field-label" for="clsNameInput">اسم القسم</label>
+                        <input id="clsNameInput" class="input" type="text" placeholder="مثال: 1م1" onchange="updateActiveClassMeta()">
+                    </div>
+                    <div>
+                        <label class="field-label" for="clsLevelSelect">المستوى</label>
+                        <select id="clsLevelSelect" class="select" onchange="updateActiveClassMeta()">
+                            <option value="أولى متوسط">أولى متوسط</option>
+                            <option value="ثانية متوسط">ثانية متوسط</option>
+                            <option value="ثالثة متوسط">ثالثة متوسط</option>
+                            <option value="رابعة متوسط">رابعة متوسط</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="clsSubjectSelect">المادة (الطور المتوسط)</label>
+                        <select id="clsSubjectSelect" class="select" onchange="updateActiveClassMeta()">
+                            <option value="اللغة العربية">اللغة العربية</option>
+                            <option value="الرياضيات">الرياضيات</option>
+                            <option value="اللغة الفرنسية">اللغة الفرنسية</option>
+                            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                            <option value="العلوم الفيزيائية">العلوم الفيزيائية والتكنولوجيا</option>
+                            <option value="علوم الطبيعة والحياة">علوم الطبيعة والحياة</option>
+                            <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
+                            <option value="التربية الإسلامية">التربية الإسلامية</option>
+                            <option value="التربية المدنية">التربية المدنية</option>
+                            <option value="اللغة الأمازيغية">اللغة الأمازيغية</option>
+                            <option value="الإعلام الآلي">الإعلام الآلي</option>
+                            <option value="التربية التشكيلية">التربية التشكيلية</option>
+                            <option value="التربية الموسيقية">التربية الموسيقية</option>
+                            <option value="التربية البدنية">التربية البدنية والرياضية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="clsTermSelect">الفصل الدراسي</label>
+                        <select id="clsTermSelect" class="select" onchange="updateActiveClassMeta()">
+                            <option value="الفصل الأول">الفصل الأول</option>
+                            <option value="الفصل الثاني">الفصل الثاني</option>
+                            <option value="الفصل الثالث">الفصل الثالث</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="clsFormulaSelect">نظام الحساب (الرقمنة)</label>
+                        <select id="clsFormulaSelect" class="select" onchange="updateActiveClassMeta()">
+                            <option value="standard">قياسي: (التقويم + الفرض + الاختبار×2) ÷ 4</option>
+                            <option value="two_tests">فرضين: (التقويم + معدل الفرضين + الاختبار×2) ÷ 4</option>
+                            <option value="open">مواد التفتح: (التقويم + الاختبار×2) ÷ 3</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LIVE STATISTICS BAR -->
+        <section class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-label">معدل القسم</span>
+                <span id="statAvg" class="stat-value emerald">--</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">نسبة النجاح (≥ 10)</span>
+                <span id="statPass" class="stat-value sky">--%</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">أعلى / أدنى معدل</span>
+                <span id="statMinMax" class="stat-value">-- / --</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">نسبة إنجاز الصب</span>
+                <span id="statProgress" class="stat-value amber">0%</span>
+            </div>
+        </section>
+
+        <!-- 4. VOICE DICTATION STUDIO (COLLAPSIBLE) -->
+        <section id="voiceStudio" class="voice-panel no-print">
+            <div class="voice-header">
+                <div style="font-weight:800; font-size:1rem;">🎙️ استوديو الإملاء الصوتي الذكي (عربي / جزائري)</div>
+                <div class="toolbar-group">
+                    <select id="voiceModeSelect" class="select" style="width:auto; padding:6px 10px; font-size:0.8rem;">
+                        <option value="vertical">إملاء عمودي (عمود بعمود)</option>
+                        <option value="horizontal">إملاء أفقي (تلميذ بتلميذ)</option>
+                    </select>
+                    <select id="voiceColSelect" class="select" style="width:auto; padding:6px 10px; font-size:0.8rem;">
+                        <option value="eval">التقويم المستمر</option>
+                        <option value="test1">الفرض 1</option>
+                        <option value="test2">الفرض 2</option>
+                        <option value="exam">الاختبار</option>
+                    </select>
+                    <button class="btn btn-sm btn-ghost-dark" onclick="toggleVoiceStudio()">✕ إغلاق</button>
+                </div>
+            </div>
+
+            <div class="voice-active-box">
+                <div>
+                    <div style="font-size:0.76rem; color:#94a3b8;">التلميذ الحالي:</div>
+                    <div id="voiceCurrentStudent" style="font-size:1.1rem; font-weight:800; color:#34d399;">لا يوجد تلاميذ في القسم</div>
+                    <div id="voiceTranscript" style="font-size:0.82rem; color:#cbd5e1; margin-top:4px;">اضغط "بدء الإملاء" وانطق مثلاً: "خمسة عشر ونصف"، "أربعة عشر وربع"، "غياب"، "تراجع"، "التالي"</div>
+                </div>
+                <div class="toolbar-group">
+                    <button id="voiceMicBtn" class="btn btn-primary" onclick="toggleMicrophone()">🎙️ بدء الإملاء</button>
+                    <button class="btn btn-sm btn-ghost-dark" onclick="voicePrev()">⏮️ السابق</button>
+                    <button class="btn btn-sm btn-ghost-dark" onclick="voiceNext()">⏭️ التالي</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GRADES TABLE CARD -->
+        <section id="sectionTable" class="card">
+            <div class="card-header no-print">
+                <div class="card-title">📋 كشف نقاط القسم: <span id="activeClassTitle" style="color:var(--primary-dark);">1م1 (التاريخ والجغرافيا - الفصل الأول)</span></div>
+                <div class="toolbar-group">
+                    <button class="btn btn-sm btn-soft" onclick="addEmptyStudent()">➕ إضافة تلميذ</button>
+                    <button class="btn btn-sm btn-soft" onclick="document.getElementById('excelImportInput').click()">📂 استيراد Excel/CSV</button>
+                    <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+                    <button class="btn btn-sm btn-primary" onclick="exportCurrentClassExcel()">📊 تصدير Excel</button>
+                    <button class="btn btn-sm btn-sky" onclick="shareCurrentClassExcel()">📤 مشاركة</button>
+                    <button class="btn btn-sm btn-soft" onclick="window.print()">🖨️ طباعة</button>
+                    <button class="btn btn-sm btn-danger" onclick="openClearConfirmModal()">🗑️ تفريغ</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table id="gradesTable" class="grades-table">
+                    <thead>
+                        <tr>
+                            <th style="width:48px;">رقم</th>
+                            <th style="text-align:right;">اللقب والاسم</th>
+                            <th>التقويم /20</th>
+                            <th class="col-test1">الفرض 1 /20</th>
+                            <th class="col-test2">الفرض 2 /20</th>
+                            <th>الاختبار /20</th>
+                            <th>المعدل</th>
+                            <th style="text-align:right;">الملاحظة التربوية</th>
+                            <th class="no-print" style="width:46px;">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradesTableBody">
+                    <tr>
+                        <td colspan="9" style="padding:32px; color:var(--text-muted); font-weight:700;">
+                            لا يوجد تلاميذ في هذا القسم بعد. اضغط <strong>"قائمة تجريبية"</strong> أو <strong>"الماسح الذكي (AI)"</strong> أو <strong>"إضافة تلميذ"</strong>.
+                        </td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         ANDROID MATERIAL 3 FIXED BOTTOM NAVIGATION BAR
+         ===================================================================== -->
+    <nav class="android-bottom-nav no-print" aria-label="التنقل السفلي">
+        <div class="bottom-nav-grid">
+            <button class="nav-btn active" onclick="androidNavTo('classes', this)">
+                <span class="nav-icon">🏫</span><span>الأقسام</span>
+            </button>
+            <button class="nav-btn" onclick="androidNavTo('table', this)">
+                <span class="nav-icon">📋</span><span>التنقيط</span>
+            </button>
+            <button class="nav-btn" onclick="androidNavTo('scanner', this)">
+                <span class="nav-icon">📷</span><span>الماسح AI</span>
+            </button>
+            <button class="nav-btn" onclick="androidNavTo('voice', this)">
+                <span class="nav-icon">🎙️</span><span>الإملاء</span>
+            </button>
+            <button class="nav-btn" onclick="androidNavTo('android', this)">
+                <span class="nav-icon">🤖</span><span>أندرويد</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================================
+         MODAL 1: UNIFIED AI SCANNER (ROSTER + GRADES)
+         ===================================================================== -->
+    <div id="aiScannerModal" class="modal-backdrop no-print">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <div class="modal-title">📷 الماسح الضوئي الذكي بالذكاء الاصطناعي (Gemini AI)</div>
+                <button class="modal-close" onclick="closeAiScannerModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Mode Tabs -->
+                <div class="tabs-bar">
+                    <button id="tabBtnRoster" class="tab-btn active" onclick="switchAiTab('roster')">📑 مسح قائمة التلاميذ والأقسام</button>
+                    <button id="tabBtnGrades" class="tab-btn" onclick="switchAiTab('grades')">🔢 مسح النقاط من الدفتر</button>
+                </div>
+
+                <!-- Capture Controls -->
+                <div id="aiCapturePanel" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="camera-stage">
+                        <video id="aiVideo" autoplay="" playsinline="" class="hidden"></video>
+                        <img id="aiPreviewImg" alt="معاينة الصورة" class="hidden">
+                        <div id="aiPlaceholder" style="padding:30px; text-align:center;">
+                            <div style="font-size:2.2rem; margin-bottom:6px;">📸</div>
+                            <div style="font-weight:700; color:#e2e8f0;">وجّه الكاميرا الخلفية نحو صفحة دفتر التنقيط أو ارفع صورة</div>
+                            <div style="font-size:0.78rem; margin-top:4px;">أو اضغط "تجربة محاكاة المسح" للاختبار الفوري بدون كاميرا</div>
+                        </div>
+                        <div class="camera-guide-frame"></div>
+                    </div>
+
+                    <div class="toolbar-group" style="justify-content:center;">
+                        <button id="btnStartCam" class="btn btn-primary" onclick="startAiCamera()">📷 تشغيل الكاميرا</button>
+                        <button id="btnSnapCam" class="btn btn-indigo hidden" onclick="captureAiPhoto()">⚡ التقاط وتحليل بالذكاء الاصطناعي</button>
+                        <button class="btn btn-soft" onclick="document.getElementById('aiFileInput').click()">🖼️ رفع صورة من الجهاز</button>
+                        <input id="aiFileInput" type="file" accept="image/*" class="hidden" onchange="handleAiImageUpload(event)">
+                        <button class="btn btn-amber" onclick="runAiSimulation()">✨ تجربة محاكاة المسح</button>
+                    </div>
+
+                    <div id="aiLoadingBox" class="hidden" style="text-align:center; padding:12px; background:var(--primary-soft); border-radius:12px; font-weight:700; color:var(--primary-darker);">
+                        ⏳ جاري تحليل الصورة واستخراج البيانات بالذكاء الاصطناعي...
+                    </div>
+                </div>
+
+                <!-- Review Studio (Side-by-side) -->
+                <div id="aiReviewPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="review-split">
+                        <div>
+                            <div class="field-label">الصورة الممسوحة للمراجعة:</div>
+                            <img id="aiReviewImg" alt="صورة المراجعة" style="width:100%; border-radius:12px; border:1px solid var(--border); max-height:260px; object-fit:contain; background:#0f172a;">
+                            <div id="rosterExtraMeta" class="hidden" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                                <div>
+                                    <label class="field-label">اسم القسم المستخرج</label>
+                                    <input id="scanClassName" class="input" type="text" value="3م2">
+                                </div>
+                                <div>
+                                    <label class="field-label">طريقة الاعتماد</label>
+                                    <select id="scanCommitMode" class="select">
+                                        <option value="new">إنشاء قسم جديد بهذه القائمة</option>
+                                        <option value="append">إضافة التلاميذ إلى القسم الحالي</option>
+                                        <option value="replace">استبدال قائمة القسم الحالي</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-sm btn-soft" onclick="appendAnotherRosterPage()">➕ مسح صفحة إضافية لنفس القسم</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="field-label" id="aiReviewTableTitle">البيانات المستخرجة (قابلة للتعديل):</div>
+                            <div class="table-wrap" style="max-height:280px; border:1px solid var(--border); border-radius:12px;">
+                                <table class="grades-table" style="min-width:100%;">
+                                    <thead id="aiReviewHead"></thead>
+                                    <tbody id="aiReviewBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-soft" onclick="resetAiScannerView()">🔄 مسح جديد</button>
+                <div class="toolbar-group">
+                    <button class="btn btn-soft" onclick="closeAiScannerModal()">إلغاء</button>
+                    <button id="btnCommitAi" class="btn btn-primary hidden" onclick="commitAiScanResult()">✅ اعتماد وحفظ في التطبيق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: QUICK SETUP MULTIPLE CLASSES
+         ===================================================================== -->
+    <div id="quickSetupModal" class="modal-backdrop no-print">
+        <div class="modal-box modal-sm">
+            <div class="modal-header">
+                <div class="modal-title">⚡ إعداد سريع لعدد الأقسام</div>
+                <button class="modal-close" onclick="closeModal('quickSetupModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <label class="field-label">المستوى</label>
+                    <select id="qsLevel" class="select">
+                        <option value="أولى متوسط">أولى متوسط</option>
+                        <option value="ثانية متوسط">ثانية متوسط</option>
+                        <option value="ثالثة متوسط">ثالثة متوسط</option>
+                        <option value="رابعة متوسط">رابعة متوسط</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">المادة</label>
+                    <select id="qsSubject" class="select">
+                        <option value="اللغة العربية">اللغة العربية</option>
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="اللغة الفرنسية">اللغة الفرنسية</option>
+                        <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                        <option value="العلوم الفيزيائية">العلوم الفيزيائية</option>
+                        <option value="علوم الطبيعة والحياة">علوم الطبيعة والحياة</option>
+                        <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
+                        <option value="التربية الإسلامية">التربية الإسلامية</option>
+                        <option value="التربية المدنية">التربية المدنية</option>
+                        <option value="اللغة الأمازيغية">اللغة الأمازيغية</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">عدد الأقسام المراد إنشاؤها (1 إلى 10)</label>
+                    <input id="qsCount" class="input" type="number" min="1" max="10" value="4">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-soft" onclick="closeModal('quickSetupModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="executeQuickSetup()">✅ إنشاء الأقسام</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: CLEAR CONFIRMATION
+         ===================================================================== -->
+    <div id="clearConfirmModal" class="modal-backdrop no-print">
+        <div class="modal-box modal-sm">
+            <div class="modal-header" style="background:#991b1b;">
+                <div class="modal-title">⚠️ تأكيد تفريغ القسم</div>
+                <button class="modal-close" onclick="closeModal('clearConfirmModal')">✕</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="font-weight:700;">هل أنت متأكد من حذف جميع تلاميذ ونقاط القسم الحالي؟</p>
+                <p style="font-size:0.82rem; color:var(--text-muted);">لن تتأثر بقية الأقسام الأخرى.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-soft" onclick="closeModal('clearConfirmModal')">إلغاء</button>
+                <button class="btn btn-danger" onclick="confirmClearClass()">نعم، تفريغ القسم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: ANDROID PACKAGING & GOOGLE PLAY STUDIO
+         ===================================================================== -->
+    <div id="androidModal" class="modal-backdrop no-print">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">🤖 مركز تغليف الأندرويد و Google Play</div>
+                <button class="modal-close" onclick="closeModal('androidModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-grid">
+                    <div>
+                        <label class="field-label">اسم التطبيق</label>
+                        <input id="pkgAppName" class="input" type="text" value="تسليم النقاط">
+                    </div>
+                    <div>
+                        <label class="field-label">معرف الحزمة (Package ID)</label>
+                        <input id="pkgAppId" class="input" type="text" dir="ltr" value="dz.education.taslim.alniqat">
+                    </div>
+                    <div>
+                        <label class="field-label">رقم النسخة (Version)</label>
+                        <input id="pkgAppVersion" class="input" type="text" dir="ltr" value="1.0.0">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label" style="margin-bottom:8px;">محتويات حزمة التغليف الكاملة (.ZIP):</div>
+                    <div class="checklist-grid">
+                        <div class="check-item">✅ www/index.html (التطبيق النظيف)</div>
+                        <div class="check-item">✅ www/manifest.json (إعدادات PWA)</div>
+                        <div class="check-item">✅ www/sw.js (العمل دون إنترنت)</div>
+                        <div class="check-item">✅ capacitor.config.json &amp; package.json</div>
+                        <div class="check-item">✅ AndroidManifest.xml (التصاريح)</div>
+                        <div class="check-item">✅ .github/workflows/build-android.yml</div>
+                        <div class="check-item">✅ README_PLAYSTORE.txt (دليل النشر)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-soft" onclick="closeModal('androidModal')">إغلاق</button>
+                <button class="btn btn-primary" onclick="downloadAndroidZip()">📦 تحميل حزمة التغليف الكاملة (.ZIP)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 5: PRIVACY POLICY
+         ===================================================================== -->
+    <div id="privacyModal" class="modal-backdrop no-print">
+        <div class="modal-box modal-sm">
+            <div class="modal-header">
+                <div class="modal-title">🛡️ سياسة الخصوصية - تسليم النقاط</div>
+                <button class="modal-close" onclick="closeModal('privacyModal')">✕</button>
+            </div>
+            <div class="modal-body" style="font-size:0.86rem;">
+                <p><strong>1. الحفظ المحلي:</strong> تُحفظ جميع قوائم التلاميذ والأقسام والنقاط محلياً على جهاز الأستاذ (LocalStorage) ولا تُخزّن على أي خادم خارجي.</p>
+                <p><strong>2. الكاميرا (CAMERA):</strong> تُستخدم فقط عند مسح قوائم التلاميذ أو النقاط من دفتر التنقيط عبر الذكاء الاصطناعي.</p>
+                <p><strong>3. الميكروفون (RECORD_AUDIO):</strong> يُستخدم حصرياً للإملاء الصوتي ولا يتم تسجيل أو حفظ أي مقاطع صوتية.</p>
+                <p><strong>4. ملفات إكسال:</strong> يتم توليد ملفات .xlsx محلياً داخل الجهاز لمشاركتها أو رفعها على أرضية الرقمنة.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('privacyModal')">فهمت ذلك</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Camera Snap -->
+    <canvas id="captureCanvas" class="hidden"></canvas>
+
+    <!-- =====================================================================
+         APPLICATION JAVASCRIPT
+         ===================================================================== -->
+    <script>
+        /* =====================================================================
+           1. STATE & STORAGE
+           ===================================================================== */
+        const STORAGE_KEY = 'taslim_alniqat_v3_state';
+        let appState = {
+            activeClassId: null,
+            classes: []
+        };
+
+        let wakeLockSentinel = null;
+        let aiState = {
+            tab: 'roster', // 'roster' | 'grades'
+            stream: null,
+            lastImageDataUrl: '',
+            extractedRoster: [],
+            extractedGrades: [],
+            appendMode: false
+        };
+
+        let voiceState = {
+            isOpen: false,
+            isListening: false,
+            recognition: null,
+            activeStudentIndex: 0
+        };
+
+        function createClassObj(name, level = 'أولى متوسط', subject = 'الرياضيات', term = 'الفصل الأول', formula = 'standard') {
+            return {
+                id: 'cls_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name, level, subject, term, formula,
+                students: []
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0) {
+                        appState = parsed;
+                        if (!appState.classes.some(c => c.id === appState.activeClassId)) {
+                            appState.activeClassId = appState.classes[0].id;
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {}
+            const defaultCls = createClassObj('1م1', 'أولى متوسط', 'الرياضيات');
+            appState = { activeClassId: defaultCls.id, classes: [defaultCls] };
+            saveState();
+        }
+
+        function getActiveClass() {
+            return appState.classes.find(c => c.id === appState.activeClassId) || appState.classes[0];
+        }
+
+        /* =====================================================================
+           2. INITIALIZATION & ANDROID NATIVE ENHANCEMENTS
+           ===================================================================== */
+        window.onload = function () {
+            loadState();
+            renderAll();
+            initAndroidFeatures();
+        };
+
+        function initAndroidFeatures() {
+            const updateOnline = () => {
+                const b = document.getElementById('connectionBadge');
+                if (!b) return;
+                if (navigator.onLine) {
+                    b.className = 'badge badge-emerald';
+                    b.innerHTML = '<span class="status-dot"></span> متصل • جاهز دون إنترنت';
+                } else {
+                    b.className = 'badge badge-offline';
+                    b.innerHTML = '⚡ وضع دون إنترنت (Offline)';
+                }
+            };
+            window.addEventListener('online', updateOnline);
+            window.addEventListener('offline', updateOnline);
+            updateOnline();
+
+            window.addEventListener('popstate', () => {
+                closeAllModalsSilently();
+            });
+        }
+
+        function triggerHaptic(ms = 20) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(ms); } catch (e) {}
+            }
+        }
+
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator && !wakeLockSentinel) {
+                try {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                    wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+                } catch (e) {}
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLockSentinel) {
+                try { wakeLockSentinel.release(); } catch (e) {}
+                wakeLockSentinel = null;
+            }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('open');
+                try { history.pushState({ modal: id }, ''); } catch (e) {}
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        function closeAllModalsSilently() {
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+            stopAiCamera();
+            releaseWakeLock();
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : type === 'warning' ? 'warning' : '');
+            t.textContent = msg;
+            container.appendChild(t);
+            setTimeout(() => { t.remove(); }, 3200);
+        }
+
+        function androidNavTo(target, btn) {
+            triggerHaptic(15);
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (target === 'classes') {
+                document.getElementById('sectionClasses').scrollIntoView({ behavior: 'smooth' });
+            } else if (target === 'table') {
+                document.getElementById('sectionTable').scrollIntoView({ behavior: 'smooth' });
+            } else if (target === 'scanner') {
+                openAiScannerModal('roster');
+            } else if (target === 'voice') {
+                if (!voiceState.isOpen) toggleVoiceStudio();
+                document.getElementById('voiceStudio').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (target === 'android') {
+                openAndroidModal();
+            }
+        }
+
+        /* =====================================================================
+           3. CALCULATIONS & PEDAGOGICAL REMARKS
+           ===================================================================== */
+        function parseGrade(val) {
+            if (val === null || val === undefined) return { valid: true, empty: true, num: null };
+            const s = String(val).trim().replace(',', '.');
+            if (s === '') return { valid: true, empty: true, num: null };
+            if (s === 'غ' || s === 'غائب' || s === 'معفى') return { valid: true, special: s, num: null };
+            const n = Number(s);
+            if (isNaN(n) || n < 0 || n > 20) return { valid: false, num: null };
+            return { valid: true, num: n };
+        }
+
+        function computeStudentAverage(student, formula) {
+            const e = parseGrade(student.eval);
+            const t1 = parseGrade(student.test1);
+            const t2 = parseGrade(student.test2);
+            const ex = parseGrade(student.exam);
+
+            if (formula === 'open') {
+                if (e.num !== null && ex.num !== null) {
+                    return Number(((e.num + ex.num * 2) / 3).toFixed(2));
+                }
+                return null;
+            }
+            if (formula === 'two_tests') {
+                if (e.num !== null && t1.num !== null && t2.num !== null && ex.num !== null) {
+                    const testAvg = (t1.num + t2.num) / 2;
+                    return Number(((e.num + testAvg + ex.num * 2) / 4).toFixed(2));
+                }
+                return null;
+            }
+            // standard: (eval + test1 + exam*2) / 4
+            if (e.num !== null && t1.num !== null && ex.num !== null) {
+                return Number(((e.num + t1.num + ex.num * 2) / 4).toFixed(2));
+            }
+            return null;
+        }
+
+        function getAutoRemark(avg) {
+            if (avg === null) return '';
+            if (avg >= 18) return 'ممتاز، واصل هذا التألق';
+            if (avg >= 16) return 'جيد جداً، عمل متقن';
+            if (avg >= 14) return 'جيد، نتائج مشرفة';
+            if (avg >= 12) return 'قريب من الجيد، يمكنه الأفضل';
+            if (avg >= 10) return 'متوسط، يحتاج لمزيد من الاجتهاد';
+            if (avg >= 8) return 'دون المتوسط، يجب تدارك النقائص';
+            return 'ضعيف، يتطلب متابعة جادة';
+        }
+
+        function getClassCompletion(cls) {
+            if (!cls.students.length) return 0;
+            let done = 0;
+            cls.students.forEach(s => {
+                if (computeStudentAverage(s, cls.formula) !== null) done++;
+            });
+            return Math.round((done / cls.students.length) * 100);
+        }
+
+        /* =====================================================================
+           4. RENDERING UI
+           ===================================================================== */
+        function renderAll() {
+            renderClassesStrip();
+            renderActiveClassMeta();
+            renderTableAndStats();
+            updateVoiceStudentDisplay();
+        }
+
+        function renderClassesStrip() {
+            const strip = document.getElementById('classesStrip');
+            document.getElementById('classesCountBadge').textContent = appState.classes.length;
+            strip.innerHTML = appState.classes.map(cls => {
+                const active = cls.id === appState.activeClassId ? 'active' : '';
+                const pct = getClassCompletion(cls);
+                return `
+                    <div class="class-card ${active}" onclick="selectClass('${cls.id}')">
+                        <div class="class-card-top">
+                            <span class="class-name">${escapeHtml(cls.name)}</span>
+                            ${appState.classes.length > 1 ? `<button class="class-del-btn" onclick="event.stopPropagation(); deleteClass('${cls.id}')" title="حذف القسم">✕</button>` : ''}
+                        </div>
+                        <div class="class-meta">${escapeHtml(cls.level)} • ${escapeHtml(cls.subject)}</div>
+                        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        <div class="class-stats-row">
+                            <span>${cls.students.length} تلميذ</span>
+                            <span>${pct}% منجز</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActiveClassMeta() {
+            const cls = getActiveClass();
+            document.getElementById('clsNameInput').value = cls.name;
+            document.getElementById('clsLevelSelect').value = cls.level;
+            document.getElementById('clsSubjectSelect').value = cls.subject;
+            document.getElementById('clsTermSelect').value = cls.term;
+            document.getElementById('clsFormulaSelect').value = cls.formula;
+            document.getElementById('activeClassTitle').textContent = `${cls.name} (${cls.subject} - ${cls.term})`;
+
+            const tbl = document.getElementById('gradesTable');
+            tbl.classList.toggle('show-test2', cls.formula === 'two_tests');
+            tbl.classList.toggle('hide-test1', cls.formula === 'open');
+        }
+
+        function renderTableAndStats() {
+            const cls = getActiveClass();
+            const tbody = document.getElementById('gradesTableBody');
+
+            if (cls.students.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="padding:32px; color:var(--text-muted); font-weight:700;">
+                            لا يوجد تلاميذ في هذا القسم بعد. اضغط <strong>"قائمة تجريبية"</strong> أو <strong>"الماسح الذكي (AI)"</strong> أو <strong>"إضافة تلميذ"</strong>.
+                        </td>
+                    </tr>`;
+                document.getElementById('statAvg').textContent = '--';
+                document.getElementById('statPass').textContent = '--%';
+                document.getElementById('statMinMax').textContent = '-- / --';
+                document.getElementById('statProgress').textContent = '0%';
+                return;
+            }
+
+            const avgs = [];
+            tbody.innerHTML = cls.students.map((st, idx) => {
+                const avg = computeStudentAverage(st, cls.formula);
+                if (avg !== null) avgs.push(avg);
+                const autoRem = getAutoRemark(avg);
+                const displayRem = st.remarkManual ? st.remark : autoRem;
+
+                const avgClass = avg === null ? 'avg-empty' : (avg >= 10 ? 'avg-pass' : 'avg-fail');
+                const highlight = (voiceState.isOpen && voiceState.activeStudentIndex === idx) ? 'voice-highlight' : '';
+
+                return `
+                    <tr class="${highlight}">
+                        <td style="font-weight:800; color:var(--text-muted);">${idx + 1}</td>
+                        <td><input class="name-input" type="text" value="${escapeHtml(st.name)}" onchange="updateStudentField(${idx}, 'name', this.value)"></td>
+                        <td><input class="grade-input ${!parseGrade(st.eval).valid ? 'invalid' : ''}" type="text" inputmode="decimal" value="${escapeHtml(st.eval)}" onchange="updateStudentField(${idx}, 'eval', this.value)"></td>
+                        <td class="col-test1"><input class="grade-input ${!parseGrade(st.test1).valid ? 'invalid' : ''}" type="text" inputmode="decimal" value="${escapeHtml(st.test1)}" onchange="updateStudentField(${idx}, 'test1', this.value)"></td>
+                        <td class="col-test2"><input class="grade-input ${!parseGrade(st.test2).valid ? 'invalid' : ''}" type="text" inputmode="decimal" value="${escapeHtml(st.test2)}" onchange="updateStudentField(${idx}, 'test2', this.value)"></td>
+                        <td><input class="grade-input ${!parseGrade(st.exam).valid ? 'invalid' : ''}" type="text" inputmode="decimal" value="${escapeHtml(st.exam)}" onchange="updateStudentField(${idx}, 'exam', this.value)"></td>
+                        <td><span class="avg-pill ${avgClass}">${avg !== null ? avg.toFixed(2) : '--'}</span></td>
+                        <td><input class="remark-input" type="text" value="${escapeHtml(displayRem)}" placeholder="ملاحظة..." onchange="updateStudentRemark(${idx}, this.value)"></td>
+                        <td class="no-print"><button class="class-del-btn" onclick="deleteStudent(${idx})" title="حذف التلميذ">🗑️</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Stats
+            if (avgs.length > 0) {
+                const sum = avgs.reduce((a, b) => a + b, 0);
+                const classAvg = (sum / avgs.length).toFixed(2);
+                const passCount = avgs.filter(a => a >= 10).length;
+                const passPct = Math.round((passCount / avgs.length) * 100);
+                const maxAvg = Math.max(...avgs).toFixed(2);
+                const minAvg = Math.min(...avgs).toFixed(2);
+                document.getElementById('statAvg').textContent = classAvg;
+                document.getElementById('statPass').textContent = passPct + '%';
+                document.getElementById('statMinMax').textContent = `${maxAvg} / ${minAvg}`;
+            } else {
+                document.getElementById('statAvg').textContent = '--';
+                document.getElementById('statPass').textContent = '--%';
+                document.getElementById('statMinMax').textContent = '-- / --';
+            }
+            document.getElementById('statProgress').textContent = getClassCompletion(cls) + '%';
+        }
+
+        /* =====================================================================
+           5. CLASS & STUDENT ACTIONS
+           ===================================================================== */
+        function selectClass(id) {
+            appState.activeClassId = id;
+            voiceState.activeStudentIndex = 0;
+            triggerHaptic(15);
+            saveState();
+            renderAll();
+        }
+
+        function updateActiveClassMeta() {
+            const cls = getActiveClass();
+            cls.name = document.getElementById('clsNameInput').value.trim() || cls.name;
+            cls.level = document.getElementById('clsLevelSelect').value;
+            cls.subject = document.getElementById('clsSubjectSelect').value;
+            cls.term = document.getElementById('clsTermSelect').value;
+            cls.formula = document.getElementById('clsFormulaSelect').value;
+            saveState();
+            renderAll();
+        }
+
+        function addSingleClassPrompt() {
+            const num = appState.classes.length + 1;
+            const cls = createClassObj(`1م${num}`, getActiveClass().level, getActiveClass().subject);
+            appState.classes.push(cls);
+            appState.activeClassId = cls.id;
+            saveState();
+            renderAll();
+            showToast(`تم إنشاء القسم ${cls.name}`);
+        }
+
+        function deleteClass(id) {
+            if (appState.classes.length <= 1) return;
+            appState.classes = appState.classes.filter(c => c.id !== id);
+            if (appState.activeClassId === id) appState.activeClassId = appState.classes[0].id;
+            saveState();
+            renderAll();
+            showToast('تم حذف القسم', 'warning');
+        }
+
+        function openQuickSetupModal() { openModal('quickSetupModal'); }
+
+        function executeQuickSetup() {
+            const level = document.getElementById('qsLevel').value;
+            const subject = document.getElementById('qsSubject').value;
+            const count = Math.min(10, Math.max(1, parseInt(document.getElementById('qsCount').value, 10) || 4));
+            const prefixMap = { 'أولى متوسط': '1م', 'ثانية متوسط': '2م', 'ثالثة متوسط': '3م', 'رابعة متوسط': '4م' };
+            const prefix = prefixMap[level] || 'قسم';
+
+            for (let i = 1; i <= count; i++) {
+                const name = `${prefix}${i}`;
+                if (!appState.classes.some(c => c.name === name)) {
+                    appState.classes.push(createClassObj(name, level, subject));
+                }
+            }
+            appState.activeClassId = appState.classes[appState.classes.length - 1].id;
+            saveState();
+            renderAll();
+            closeModal('quickSetupModal');
+            showToast(`تم إنشاء ${count} أقسام بنجاح!`);
+        }
+
+        function loadDemoData() {
+            const cls = getActiveClass();
+            cls.students = [
+                { name: 'بن علي محمد أمين', eval: '16.5', test1: '15', test2: '16', exam: '17', remark: '', remarkManual: false },
+                { name: 'بوزيد سارة', eval: '18', test1: '17.5', test2: '18', exam: '18.5', remark: '', remarkManual: false },
+                { name: 'حمداني عبد الرحمن', eval: '12', test1: '10.5', test2: '11', exam: '11.5', remark: '', remarkManual: false },
+                { name: 'خليفي مريم', eval: '14.5', test1: '13', test2: '14', exam: '15', remark: '', remarkManual: false },
+                { name: 'زروقي أيمن', eval: '9', test1: '8.5', test2: '9', exam: '7.5', remark: '', remarkManual: false },
+                { name: 'سليماني إيناس', eval: '15', test1: '14', test2: '15.5', exam: '16', remark: '', remarkManual: false }
+            ];
+            saveState();
+            renderAll();
+            triggerHaptic(25);
+            showToast('تم تحميل القائمة التجريبية بنجاح!');
+        }
+
+        function addEmptyStudent() {
+            const cls = getActiveClass();
+            cls.students.push({ name: `تلميذ ${cls.students.length + 1}`, eval: '', test1: '', test2: '', exam: '', remark: '', remarkManual: false });
+            saveState();
+            renderAll();
+        }
+
+        function updateStudentField(idx, field, val) {
+            const cls = getActiveClass();
+            if (!cls.students[idx]) return;
+            if (field !== 'name') {
+                const p = parseGrade(val);
+                if (!p.valid) showToast('النقطة يجب أن تكون بين 0 و 20 أو "غ"', 'error');
+                cls.students[idx][field] = String(val).trim().replace(',', '.');
+            } else {
+                cls.students[idx].name = val.trim();
+            }
+            triggerHaptic(12);
+            saveState();
+            renderAll();
+        }
+
+        function updateStudentRemark(idx, val) {
+            const cls = getActiveClass();
+            if (!cls.students[idx]) return;
+            cls.students[idx].remark = val;
+            cls.students[idx].remarkManual = val.trim() !== '';
+            saveState();
+        }
+
+        function deleteStudent(idx) {
+            const cls = getActiveClass();
+            cls.students.splice(idx, 1);
+            saveState();
+            renderAll();
+        }
+
+        function openClearConfirmModal() { openModal('clearConfirmModal'); }
+        function confirmClearClass() {
+            getActiveClass().students = [];
+            saveState();
+            renderAll();
+            closeModal('clearConfirmModal');
+            showToast('تم تفريغ قائمة القسم', 'warning');
+        }
+
+        /* =====================================================================
+           6. AI SCANNER (ROSTER + GRADES) USING GEMINI API
+           ===================================================================== */
+        function openAiScannerModal(tab = 'roster') {
+            switchAiTab(tab);
+            resetAiScannerView();
+            openModal('aiScannerModal');
+            requestWakeLock();
+        }
+
+        function closeAiScannerModal() {
+            stopAiCamera();
+            releaseWakeLock();
+            closeModal('aiScannerModal');
+        }
+
+        function switchAiTab(tab) {
+            aiState.tab = tab;
+            document.getElementById('tabBtnRoster').classList.toggle('active', tab === 'roster');
+            document.getElementById('tabBtnGrades').classList.toggle('active', tab === 'grades');
+            resetAiScannerView();
+        }
+
+        function resetAiScannerView() {
+            stopAiCamera();
+            aiState.appendMode = false;
+            document.getElementById('aiCapturePanel').classList.remove('hidden');
+            document.getElementById('aiReviewPanel').classList.add('hidden');
+            document.getElementById('btnCommitAi').classList.add('hidden');
+            document.getElementById('aiLoadingBox').classList.add('hidden');
+            document.getElementById('aiVideo').classList.add('hidden');
+            document.getElementById('aiPreviewImg').classList.add('hidden');
+            document.getElementById('aiPlaceholder').classList.remove('hidden');
+            document.getElementById('btnStartCam').classList.remove('hidden');
+            document.getElementById('btnSnapCam').classList.add('hidden');
+        }
+
+        async function startAiCamera() {
+            try {
+                aiState.stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } }, audio: false
+                });
+                const v = document.getElementById('aiVideo');
+                v.srcObject = aiState.stream;
+                v.classList.remove('hidden');
+                document.getElementById('aiPlaceholder').classList.add('hidden');
+                document.getElementById('aiPreviewImg').classList.add('hidden');
+                document.getElementById('btnStartCam').classList.add('hidden');
+                document.getElementById('btnSnapCam').classList.remove('hidden');
+            } catch (err) {
+                showToast('تعذر فتح الكاميرا. يمكنك رفع صورة أو تجربة المحاكاة.', 'warning');
+            }
+        }
+
+        function stopAiCamera() {
+            if (aiState.stream) {
+                aiState.stream.getTracks().forEach(t => t.stop());
+                aiState.stream = null;
+            }
+        }
+
+        function captureAiPhoto() {
+            const v = document.getElementById('aiVideo');
+            const c = document.getElementById('captureCanvas');
+            c.width = v.videoWidth || 1280;
+            c.height = v.videoHeight || 720;
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL('image/jpeg', 0.85);
+            stopAiCamera();
+            processAiImage(dataUrl);
+        }
+
+        function handleAiImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => processAiImage(reader.result);
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        async function callGeminiVision(base64Data, promptText) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        { text: promptText },
+                        { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                    ]
+                }],
+                generationConfig: { responseMimeType: 'application/json' }
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error('API Error');
+                    const json = await res.json();
+                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return JSON.parse(text);
+                } catch (e) {
+                    if (attempt === 2) throw e;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function processAiImage(dataUrl) {
+            aiState.lastImageDataUrl = dataUrl;
+            document.getElementById('aiPreviewImg').src = dataUrl;
+            document.getElementById('aiPreviewImg').classList.remove('hidden');
+            document.getElementById('aiPlaceholder').classList.add('hidden');
+            document.getElementById('aiLoadingBox').classList.remove('hidden');
+
+            const base64 = dataUrl.split(',')[1];
+            try {
+                if (aiState.tab === 'roster') {
+                    const prompt = 'Extract the Algerian middle school class name and student list from this notebook page. Return JSON: {"className": "string", "students": [{"name": "string", "birthDate": "string"}]}';
+                    const parsed = await callGeminiVision(base64, prompt);
+                    const list = Array.isArray(parsed.students) ? parsed.students : [];
+                    if (parsed.className) document.getElementById('scanClassName').value = parsed.className;
+                    aiState.extractedRoster = aiState.appendMode ? aiState.extractedRoster.concat(list) : list;
+                    showAiReview();
+                } else {
+                    const prompt = 'Extract student grades (eval, test1, exam out of 20) from this notebook page in order. Return JSON: {"grades": [{"eval": "string", "test1": "string", "exam": "string"}]}';
+                    const parsed = await callGeminiVision(base64, prompt);
+                    aiState.extractedGrades = Array.isArray(parsed.grades) ? parsed.grades : [];
+                    showAiReview();
+                }
+            } catch (e) {
+                document.getElementById('aiLoadingBox').classList.add('hidden');
+                showToast('تعذر الاتصال بخدمة الذكاء الاصطناعي. يمكنك استخدام "تجربة محاكاة المسح".', 'warning');
+            }
+        }
+
+        function runAiSimulation() {
+            triggerHaptic(25);
+            aiState.lastImageDataUrl = 'https://placehold.co/480x300/0f172a/34d399?text=AI+Notebook+Scan+Preview';
+            if (aiState.tab === 'roster') {
+                document.getElementById('scanClassName').value = '3م2';
+                const demoRoster = [
+                    { name: 'بلحاج محمد إسلام', birthDate: '2013-04-12' },
+                    { name: 'بن عمارة مروة', birthDate: '2013-07-22' },
+                    { name: 'تومي عبد الإله', birthDate: '2013-01-05' },
+                    { name: 'جباري سلمى', birthDate: '2013-09-18' },
+                    { name: 'خلفاوي أيوب', birthDate: '2013-11-30' }
+                ];
+                aiState.extractedRoster = aiState.appendMode ? aiState.extractedRoster.concat(demoRoster) : demoRoster;
+            } else {
+                const cls = getActiveClass();
+                if (cls.students.length === 0) loadDemoData();
+                aiState.extractedGrades = getActiveClass().students.slice(0, 6).map((_, i) => ({
+                    eval: String(12 + (i % 6)),
+                    test1: String(11.5 + (i % 5)),
+                    exam: String(13 + (i % 6))
+                }));
+            }
+            showAiReview();
+            showToast('تمت محاكاة المسح الضوئي بنجاح!');
+        }
+
+        function showAiReview() {
+            document.getElementById('aiCapturePanel').classList.add('hidden');
+            document.getElementById('aiLoadingBox').classList.add('hidden');
+            document.getElementById('aiReviewPanel').classList.remove('hidden');
+            document.getElementById('btnCommitAi').classList.remove('hidden');
+            document.getElementById('aiReviewImg').src = aiState.lastImageDataUrl;
+
+            const head = document.getElementById('aiReviewHead');
+            const body = document.getElementById('aiReviewBody');
+            const extra = document.getElementById('rosterExtraMeta');
+
+            if (aiState.tab === 'roster') {
+                extra.classList.remove('hidden');
+                head.innerHTML = '<tr><th>#</th><th style="text-align:right;">اللقب والاسم</th><th>تاريخ الميلاد</th></tr>';
+                body.innerHTML = aiState.extractedRoster.map((st, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><input class="name-input" value="${escapeHtml(st.name)}" onchange="aiState.extractedRoster[${i}].name=this.value"></td>
+                        <td><input class="input" style="padding:4px 6px; font-size:0.78rem;" value="${escapeHtml(st.birthDate || '')}" onchange="aiState.extractedRoster[${i}].birthDate=this.value"></td>
+                    </tr>`).join('');
+            } else {
+                extra.classList.add('hidden');
+                const cls = getActiveClass();
+                head.innerHTML = '<tr><th>#</th><th style="text-align:right;">التلميذ</th><th>التقويم</th><th>الفرض</th><th>الاختبار</th></tr>';
+                body.innerHTML = aiState.extractedGrades.map((g, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td style="text-align:right; font-weight:700;">${escapeHtml(cls.students[i]?.name || 'تلميذ ' + (i + 1))}</td>
+                        <td><input class="grade-input" value="${escapeHtml(g.eval || '')}" onchange="aiState.extractedGrades[${i}].eval=this.value"></td>
+                        <td><input class="grade-input" value="${escapeHtml(g.test1 || '')}" onchange="aiState.extractedGrades[${i}].test1=this.value"></td>
+                        <td><input class="grade-input" value="${escapeHtml(g.exam || '')}" onchange="aiState.extractedGrades[${i}].exam=this.value"></td>
+                    </tr>`).join('');
+            }
+        }
+
+        function appendAnotherRosterPage() {
+            aiState.appendMode = true;
+            document.getElementById('aiReviewPanel').classList.add('hidden');
+            document.getElementById('aiCapturePanel').classList.remove('hidden');
+            showToast('قم بتصوير الصفحة الإضافية لدمجها مع القائمة الحالية');
+        }
+
+        function commitAiScanResult() {
+            if (aiState.tab === 'roster') {
+                const mode = document.getElementById('scanCommitMode').value;
+                const newStudents = aiState.extractedRoster.filter(s => s.name && s.name.trim()).map(s => ({
+                    name: s.name.trim(), eval: '', test1: '', test2: '', exam: '', remark: '', remarkManual: false
+                }));
+                if (mode === 'new') {
+                    const clsName = document.getElementById('scanClassName').value.trim() || 'قسم جديد';
+                    const newCls = createClassObj(clsName, getActiveClass().level, getActiveClass().subject);
+                    newCls.students = newStudents;
+                    appState.classes.push(newCls);
+                    appState.activeClassId = newCls.id;
+                } else if (mode === 'append') {
+                    getActiveClass().students.push(...newStudents);
+                } else {
+                    getActiveClass().students = newStudents;
+                }
+                showToast(`تم اعتماد ${newStudents.length} تلميذ بنجاح!`);
+            } else {
+                const cls = getActiveClass();
+                aiState.extractedGrades.forEach((g, i) => {
+                    if (cls.students[i]) {
+                        if (g.eval !== undefined && g.eval !== '') cls.students[i].eval = g.eval;
+                        if (g.test1 !== undefined && g.test1 !== '') cls.students[i].test1 = g.test1;
+                        if (g.exam !== undefined && g.exam !== '') cls.students[i].exam = g.exam;
+                    }
+                });
+                showToast('تم نقل النقاط الممسوحة إلى الجدول بنجاح!');
+            }
+            triggerHaptic(30);
+            saveState();
+            renderAll();
+            closeAiScannerModal();
+        }
+
+        /* =====================================================================
+           7. VOICE DICTATION STUDIO (ARABIC / ALGERIAN)
+           ===================================================================== */
+        function toggleVoiceStudio() {
+            voiceState.isOpen = !voiceState.isOpen;
+            document.getElementById('voiceStudio').classList.toggle('open', voiceState.isOpen);
+            if (!voiceState.isOpen) stopMicrophone();
+            renderTableAndStats();
+            updateVoiceStudentDisplay();
+        }
+
+        function updateVoiceStudentDisplay() {
+            const cls = getActiveClass();
+            const st = cls.students[voiceState.activeStudentIndex];
+            document.getElementById('voiceCurrentStudent').textContent = st
+                ? `${voiceState.activeStudentIndex + 1}. ${st.name}`
+                : 'لا يوجد تلاميذ في القسم';
+        }
+
+        function voiceNext() {
+            const cls = getActiveClass();
+            if (voiceState.activeStudentIndex < cls.students.length - 1) {
+                voiceState.activeStudentIndex++;
+                renderTableAndStats();
+                updateVoiceStudentDisplay();
+            }
+        }
+
+        function voicePrev() {
+            if (voiceState.activeStudentIndex > 0) {
+                voiceState.activeStudentIndex--;
+                renderTableAndStats();
+                updateVoiceStudentDisplay();
+            }
+        }
+
+        function toggleMicrophone() {
+            if (voiceState.isListening) stopMicrophone();
+            else startMicrophone();
+        }
+
+        function startMicrophone() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast('المتصفح لا يدعم الإملاء الصوتي (استخدم Chrome أو أندرويد)', 'error');
+                return;
+            }
+            const rec = new SpeechRec();
+            rec.lang = 'ar-DZ';
+            rec.continuous = true;
+            rec.interimResults = false;
+
+            rec.onstart = () => {
+                voiceState.isListening = true;
+                requestWakeLock();
+                const btn = document.getElementById('voiceMicBtn');
+                btn.textContent = '⏹️ إيقاف الإملاء';
+                btn.className = 'btn btn-danger mic-pulse';
+                document.getElementById('voiceTranscript').textContent = 'جاري الاستماع... انطق النقطة الآن';
+            };
+
+            rec.onresult = (event) => {
+                const text = event.results[event.results.length - 1][0].transcript.trim();
+                document.getElementById('voiceTranscript').textContent = 'المسموع: "' + text + '"';
+                handleVoiceCommand(text);
+            };
+
+            rec.onerror = () => stopMicrophone();
+            rec.onend = () => { if (voiceState.isListening) { try { rec.start(); } catch (e) {} } };
+
+            voiceState.recognition = rec;
+            rec.start();
+        }
+
+        function stopMicrophone() {
+            voiceState.isListening = false;
+            releaseWakeLock();
+            if (voiceState.recognition) {
+                try { voiceState.recognition.stop(); } catch (e) {}
+                voiceState.recognition = null;
+            }
+            const btn = document.getElementById('voiceMicBtn');
+            btn.textContent = '🎙️ بدء الإملاء';
+            btn.className = 'btn btn-primary';
+        }
+
+        function parseArabicNumber(text) {
+            let t = text.replace(/،/g, ' ').trim();
+            if (t.includes('تراجع') || t.includes('السابق')) return { cmd: 'prev' };
+            if (t.includes('التالي') || t.includes('مرر')) return { cmd: 'next' };
+            if (t.includes('غياب') || t.includes('غائب')) return { val: 'غ' };
+
+            const direct = t.match(/\d+([.,]\d+)?/);
+            let base = direct ? parseFloat(direct[0].replace(',', '.')) : null;
+
+            if (base === null) {
+                const map = {
+                    'صفر': 0, 'واحد': 1, 'اثنان': 2, 'زوج': 2, 'ثلاثة': 3, 'أربعة': 4, 'ربعة': 4,
+                    'خمسة': 5, 'ستة': 6, 'سبعة': 7, 'ثمانية': 8, 'تسعة': 9, 'عشرة': 10,
+                    'أحد عشر': 11, 'حداش': 11, 'اثنا عشر': 12, 'طناش': 12, 'ثلاثة عشر': 13, 'ثلطاش': 13,
+                    'أربعة عشر': 14, 'ربعطاش': 14, 'خمسة عشر': 15, 'خمسطاش': 15, 'ستة عشر': 16, 'سطاش': 16,
+                    'سبعة عشر': 17, 'سبعطاش': 17, 'ثمانية عشر': 18, 'ثمنطاش': 18, 'تسعة عشر': 19, 'تسعطاش': 19, 'عشرون': 20, 'عشرين': 20
+                };
+                for (const [k, v] of Object.entries(map)) {
+                    if (t.includes(k)) { base = v; break; }
+                }
+            }
+            if (base === null) return null;
+            if (t.includes('ونصف') || t.includes('ونص')) base += 0.5;
+            else if (t.includes('وربع')) base += 0.25;
+            else if (t.includes('إلا ربع')) base -= 0.25;
+            if (base >= 0 && base <= 20) return { val: String(base) };
+            return null;
+        }
+
+        function handleVoiceCommand(text) {
+            const parsed = parseArabicNumber(text);
+            if (!parsed) return;
+            if (parsed.cmd === 'prev') { voicePrev(); return; }
+            if (parsed.cmd === 'next') { voiceNext(); return; }
+
+            const cls = getActiveClass();
+            const st = cls.students[voiceState.activeStudentIndex];
+            if (!st) return;
+
+            const col = document.getElementById('voiceColSelect').value;
+            st[col] = parsed.val;
+            saveState();
+            triggerHaptic(20);
+            if ('speechSynthesis' in window) {
+                const u = new SpeechSynthesisUtterance(parsed.val === 'غ' ? 'غياب' : parsed.val);
+                u.lang = 'ar-SA';
+                window.speechSynthesis.speak(u);
+            }
+            voiceNext();
+        }
+
+        /* =====================================================================
+           8. EXCEL IMPORT / EXPORT & ANDROID SHARE
+           ===================================================================== */
+        function buildRowsForClass(cls) {
+            const headers = ['الرقم', 'اللقب والاسم', 'التقويم', 'الفرض 1'];
+            if (cls.formula === 'two_tests') headers.push('الفرض 2');
+            headers.push('الاختبار', 'المعدل', 'الملاحظة التربوية');
+
+            const rows = [headers];
+            cls.students.forEach((st, i) => {
+                const avg = computeStudentAverage(st, cls.formula);
+                const rem = st.remarkManual ? st.remark : getAutoRemark(avg);
+                const r = [i + 1, st.name, st.eval, st.test1];
+                if (cls.formula === 'two_tests') r.push(st.test2);
+                r.push(st.exam, avg !== null ? avg : '', rem);
+                rows.push(r);
+            });
+            return rows;
+        }
+
+        function exportCsvFallback(cls) {
+            const rows = buildRowsForClass(cls);
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `تسليم_النقاط_${cls.name}.csv`;
+            a.click();
+            showToast('تم تصدير ملف CSV (وضع دون إنترنت)');
+        }
+
+        function exportCurrentClassExcel() {
+            const cls = getActiveClass();
+            if (!cls.students.length) { showToast('القسم فارغ!', 'warning'); return; }
+            if (typeof XLSX === 'undefined') { exportCsvFallback(cls); return; }
+
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            const ws = XLSX.utils.aoa_to_sheet(buildRowsForClass(cls));
+            XLSX.utils.book_append_sheet(wb, ws, cls.name.slice(0, 30));
+            XLSX.writeFile(wb, `تسليم_النقاط_${cls.name}_${cls.subject}.xlsx`.replace(/\s+/g, '_'));
+            triggerHaptic(25);
+            showToast(`تم تصدير كشف ${cls.name} بنجاح!`);
+        }
+
+        function exportAllClassesExcel() {
+            if (typeof XLSX === 'undefined') { exportCsvFallback(getActiveClass()); return; }
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            appState.classes.forEach((cls, idx) => {
+                const ws = XLSX.utils.aoa_to_sheet(buildRowsForClass(cls));
+                const sheetName = (cls.name || `قسم_${idx + 1}`).slice(0, 30);
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            });
+            XLSX.writeFile(wb, `تسليم_النقاط_جميع_الأقسام.xlsx`);
+            triggerHaptic(30);
+            showToast('تم تصدير جميع الأقسام في ملف إكسال واحد!');
+        }
+
+        async function shareCurrentClassExcel() {
+            const cls = getActiveClass();
+            if (!cls.students.length) { showToast('القسم فارغ!', 'warning'); return; }
+            if (typeof XLSX === 'undefined') { exportCsvFallback(cls); return; }
+
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildRowsForClass(cls)), cls.name.slice(0, 30));
+            const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const fileName = `تسليم_النقاط_${cls.name}.xlsx`;
+            const file = new File([out], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: `كشف نقاط ${cls.name}`, text: `كشف نقاط ${cls.subject}` });
+                    showToast('تمت المشاركة بنجاح!');
+                    return;
+                } catch (e) { if (e.name === 'AbortError') return; }
+            }
+            exportCurrentClassExcel();
+        }
+
+        function handleExcelImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    let names = [];
+                    if (file.name.endsWith('.csv') || typeof XLSX === 'undefined') {
+                        const text = new TextDecoder().decode(ev.target.result);
+                        names = text.split(/\r?\n/).slice(1).map(l => l.split(',')[1] || l.split(',')[0]).map(s => s?.replace(/"/g, '').trim()).filter(Boolean);
+                    } else {
+                        const wb = XLSX.read(ev.target.result, { type: 'array' });
+                        const ws = wb.Sheets[wb.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                        names = rows.slice(1).map(r => (r[1] || r[0] || '').toString().trim()).filter(Boolean);
+                    }
+                    if (!names.length) { showToast('لم يتم العثور على أسماء في الملف', 'warning'); return; }
+                    getActiveClass().students = names.map(name => ({ name, eval: '', test1: '', test2: '', exam: '', remark: '', remarkManual: false }));
+                    saveState();
+                    renderAll();
+                    showToast(`تم استيراد ${names.length} تلميذ بنجاح!`);
+                } catch (err) {
+                    showToast('تعذر قراءة الملف', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+        }
+
+        /* =====================================================================
+           9. ANDROID PACKAGING STUDIO (.ZIP GENERATOR)
+           ===================================================================== */
+        function openAndroidModal() { openModal('androidModal'); }
+        function openPrivacyModal() { openModal('privacyModal'); }
+
+        async function downloadAndroidZip() {
+            if (typeof JSZip === 'undefined') {
+                showToast('يرجى الاتصال بالإنترنت لتفعيل مكتبة الضغط JSZip', 'error');
+                return;
+            }
+            const appName = document.getElementById('pkgAppName').value.trim() || 'تسليم النقاط';
+            const appId = document.getElementById('pkgAppId').value.trim() || 'dz.education.taslim.alniqat';
+            const version = document.getElementById('pkgAppVersion').value.trim() || '1.0.0';
+
+            const zip = new JSZip();
+
+            // 1. Clean www/index.html
+            const cloneDoc = document.documentElement.cloneNode(true);
+            cloneDoc.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+            zip.file('www/index.html', '<!DOCTYPE html>\n' + cloneDoc.outerHTML);
+
+            // 2. www/manifest.json
+            zip.file('www/manifest.json', JSON.stringify({
+                name: appName,
+                short_name: appName,
+                start_url: './index.html',
+                display: 'standalone',
+                orientation: 'portrait',
+                dir: 'rtl',
+                lang: 'ar-DZ',
+                background_color: '#f8fafc',
+                theme_color: '#059669',
+                icons: [
+                    { src: 'https://placehold.co/192x192/059669/ffffff?text=TN', sizes: '192x192', type: 'image/png' },
+                    { src: 'https://placehold.co/512x512/059669/ffffff?text=TN', sizes: '512x512', type: 'image/png' }
+                ]
+            }, null, 2));
+
+            // 3. www/sw.js
+            zip.file('www/sw.js', `const CACHE = 'taslim-v${version}';
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json']))));
+self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));`);
+
+            // 4. capacitor.config.json
+            zip.file('capacitor.config.json', JSON.stringify({
+                appId, appName, webDir: 'www', bundledWebRuntime: false, android: { allowMixedContent: true }
+            }, null, 2));
+
+            // 5. package.json
+            zip.file('package.json', JSON.stringify({
+                name: appId.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+                version,
+                description: appName,
+                scripts: { 'android:init': 'npx cap add android', 'android:sync': 'npx cap sync android' },
+                dependencies: { '@capacitor/core': '^6.0.0', '@capacitor/android': '^6.0.0' },
+                devDependencies: { '@capacitor/cli': '^6.0.0' }
+            }, null, 2));
+
+            // 6. AndroidManifest.xml
+            zip.file('android/app/src/main/AndroidManifest.xml', `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <application android:label="${appName}" android:supportsRtl="true" android:usesCleartextTraffic="true">
+        <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>`);
+
+            // 7. GitHub Actions Workflow
+            zip.file('.github/workflows/build-android.yml', `name: Build Android APK & AAB
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install
+      - run: npx cap add android || true
+      - run: npx cap sync android
+      - name: Build Debug APK & Release AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taslim-alniqat-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab`);
+
+            // 8. README_PLAYSTORE.txt
+            zip.file('README_PLAYSTORE.txt', `دليل تغليف ونشر تطبيق "${appName}" على Google Play
+=================================================
+1. أنشئ مستودعاً جديداً على GitHub وارفع جميع هذه الملفات إليه.
+2. افتح تبويب Actions في GitHub وشغّل "Build Android APK & AAB".
+3. حمّل ملف APK لتجربته على هاتفك، وملف AAB لرفعه على Google Play Console.`);
+
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `taslim_alniqat_android_v${version}.zip`;
+            a.click();
+            triggerHaptic(30);
+            showToast('تم توليد وتحميل حزمة الأندرويد (.ZIP) بنجاح!');
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+
+</body></html>

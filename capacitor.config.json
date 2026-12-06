@@ -1,0 +1,9 @@
+{
+  "appId": "dz.education.taslim.alniqat",
+  "appName": "تسليم النقاط",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
