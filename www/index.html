@@ -6,13 +6,13 @@
   <title>مساعد الأستاذ</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --danger: #dc2626; }
+    :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --danger: #dc2626; --warn-bg: #fef9c3; --warn-border: #eab308; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
     header { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     header h1 { margin: 0; font-size: 18px; }
     .icon-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-    .container { padding: 12px; max-width: 800px; margin: auto; }
+    .container { padding: 12px; max-width: 850px; margin: auto; }
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     select, input[type="text"], input[type="password"], input[type="number"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; width: 100%; }
@@ -28,14 +28,18 @@
     .status.err { background: #fee2e2; color: #b91c1c; display: block; }
     .status.ok { background: #dcfce7; color: #15803d; display: block; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; }
+    th, td { border: 1px solid #e2e8f0; padding: 5px 4px; text-align: center; white-space: nowrap; }
     th { background: #f8fafc; font-weight: bold; }
-    td input { width: 52px; padding: 5px; text-align: center; font-size: 13px; }
-    td.name-col input { width: 135px; text-align: right; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    td input[type="number"] { width: 68px; padding: 6px 3px; text-align: center; font-size: 14px; font-weight: bold; direction: ltr; }
+    td.name-col input { width: 165px; padding: 6px 8px; text-align: right; font-size: 14px; }
+    tr.needs-review { background-color: var(--warn-bg); }
+    tr.needs-review input { border-color: var(--warn-border); background: #fffbeb; }
+    .review-badge { font-size: 11px; color: #854d0e; display: block; margin-top: 2px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
-    .modal-content { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; }
+    .modal-content { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
     .hidden { display: none; }
+    #previewImg { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -54,7 +58,7 @@
     </div>
   </div>
 
-  <!-- أدوات الإدخال السريع -->
+  <!-- أدوات الإدخال -->
   <div class="card">
     <div class="row">
       <button class="btn" onclick="document.getElementById('camInput').click()">📷 تصوير القائمة</button>
@@ -66,9 +70,9 @@
     </div>
     <div class="row" style="margin-top: 8px;">
       <button class="btn btn-green" onclick="exportExcel()">📊 تصدير Excel</button>
+      <button class="btn btn-sec hidden" id="reviewImgBtn" onclick="openPreview()">👁️ عرض الصورة للمراجعة</button>
     </div>
 
-    <!-- مدخلات مخفية -->
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="handleImage(this)" />
     <input type="file" id="galInput" accept="image/*" class="hidden" onchange="handleImage(this)" />
     <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcel(this)" />
@@ -80,7 +84,10 @@
   <div class="card" style="overflow-x: auto;">
     <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
       <strong id="studentCount">عدد التلاميذ: 0</strong>
-      <button class="btn" style="flex:0; padding:6px 12px;" onclick="addStudent()">+ تلميذ</button>
+      <div class="row" style="gap: 6px;">
+        <button class="btn" style="flex:0; padding:6px 12px;" onclick="addStudent()">+ تلميذ</button>
+        <button class="btn btn-danger" style="flex:0; padding:6px 10px;" onclick="clearClass()">مسح القسم</button>
+      </div>
     </div>
     <table>
       <thead>
@@ -104,9 +111,7 @@
 <div class="modal" id="settingsModal">
   <div class="modal-content">
     <h3 style="margin-top:0;">⚙️ إعدادات الذكاء الاصطناعي</h3>
-    <p style="font-size:13px; color:#475569;">
-      مفتاح <strong>Gemini API</strong> لقراءة الصور واستخراج الأسماء تلقائياً:
-    </p>
+    <p style="font-size:13px; color:#475569;">مفتاح <strong>Gemini API</strong> لقراءة الصور بدقة عالية:</p>
     <input type="password" id="apiKeyInput" placeholder="أدخل المفتاح هنا..." />
     <div class="row" style="margin-top:12px;">
       <button class="btn" onclick="saveSettings()">حفظ المفتاح</button>
@@ -115,9 +120,21 @@
   </div>
 </div>
 
+<!-- نافذة معاينة الصورة الأصلية للمراجعة -->
+<div class="modal" id="previewModal" onclick="if(event.target===this) closePreview()">
+  <div class="modal-content">
+    <div class="row" style="justify-content: space-between;">
+      <h3 style="margin:0;">👁️ الصورة الأصلية للتدقيق</h3>
+      <button class="btn btn-sec" style="flex:0; padding:6px 12px;" onclick="closePreview()">إغلاق</button>
+    </div>
+    <img id="previewImg" src="" alt="الصورة الممسوحة" />
+  </div>
+</div>
+
 <script>
   let db = JSON.parse(localStorage.getItem('mosaed_db') || '{"1م1":[]}');
   let apiKey = localStorage.getItem('mosaed_gemini_key') || '';
+  let lastImageDataUrl = '';
 
   function saveDB() { localStorage.setItem('mosaed_db', JSON.stringify(db)); }
 
@@ -148,6 +165,21 @@
     }
   }
 
+  function clearClass() {
+    const cls = document.getElementById('classSelect').value;
+    if (confirm(`هل تريد مسح جميع تلاميذ القسم ${cls}؟`)) {
+      db[cls] = [];
+      saveDB(); renderTable();
+    }
+  }
+
+  function sanitizeGrade(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    const num = parseFloat(String(v).replace(',', '.'));
+    if (isNaN(num) || num < 0 || num > 20) return '';
+    return num;
+  }
+
   function getRemark(avg) {
     if (isNaN(avg)) return '-';
     if (avg >= 18) return 'ممتاز';
@@ -170,15 +202,19 @@
       const examG = parseFloat(st.exam) || 0;
       const avg = ((evalG + testG + (examG * 2)) / 4).toFixed(2);
       const tr = document.createElement('tr');
+      if (st.review) tr.className = 'needs-review';
       tr.innerHTML = `
         <td>${i + 1}</td>
-        <td class="name-col"><input type="text" value="${st.name || ''}" onchange="updateSt(${i},'name',this.value)"></td>
-        <td><input type="number" step="0.25" max="20" value="${st.eval ?? ''}" onchange="updateSt(${i},'eval',this.value)"></td>
-        <td><input type="number" step="0.25" max="20" value="${st.test ?? ''}" onchange="updateSt(${i},'test',this.value)"></td>
-        <td><input type="number" step="0.25" max="20" value="${st.exam ?? ''}" onchange="updateSt(${i},'exam',this.value)"></td>
+        <td class="name-col">
+          <input type="text" value="${st.name || ''}" onchange="updateSt(${i},'name',this.value)">
+          ${st.review ? '<span class="review-badge">⚠️ يرجى تدقيق هذا الصف</span>' : ''}
+        </td>
+        <td><input type="number" step="0.25" min="0" max="20" value="${st.eval ?? ''}" onchange="updateSt(${i},'eval',this.value)"></td>
+        <td><input type="number" step="0.25" min="0" max="20" value="${st.test ?? ''}" onchange="updateSt(${i},'test',this.value)"></td>
+        <td><input type="number" step="0.25" min="0" max="20" value="${st.exam ?? ''}" onchange="updateSt(${i},'exam',this.value)"></td>
         <td><strong>${avg}</strong></td>
         <td>${getRemark(parseFloat(avg))}</td>
-        <td><button class="btn-danger" style="border:none;color:#fff;border-radius:6px;padding:4px 8px;" onclick="delSt(${i})">✕</button></td>
+        <td><button class="btn-danger" style="border:none;color:#fff;border-radius:6px;padding:5px 8px;" onclick="delSt(${i})">✕</button></td>
       `;
       tbody.appendChild(tr);
     });
@@ -186,13 +222,14 @@
 
   function addStudent(name = '', ev = '', te = '', ex = '') {
     const cls = document.getElementById('classSelect').value;
-    db[cls].push({ name, eval: ev, test: te, exam: ex });
+    db[cls].push({ name, eval: ev, test: te, exam: ex, review: false });
     saveDB(); renderTable();
   }
 
   function updateSt(i, field, val) {
     const cls = document.getElementById('classSelect').value;
-    db[cls][i][field] = val;
+    db[cls][i][field] = (field === 'name') ? val : sanitizeGrade(val);
+    db[cls][i].review = false; // بمجرد تعديل الأستاذ للصف يزول تنبيه التدقيق
     saveDB(); renderTable();
   }
 
@@ -214,8 +251,15 @@
     showStatus('✅ تم حفظ المفتاح بنجاح.', 'ok');
   }
 
-  // 1. ضغط الصورة تلقائياً لتسريع الرفع 20 ضعفاً
-  function compressImage(file) {
+  function openPreview() {
+    if (!lastImageDataUrl) return;
+    document.getElementById('previewImg').src = lastImageDataUrl;
+    document.getElementById('previewModal').classList.add('open');
+  }
+  function closePreview() { document.getElementById('previewModal').classList.remove('open'); }
+
+  // 1. معالجة الصورة بدقة عالية (2048px و 90% جودة) للحفاظ على وضوح النقاط العربية والأرقام
+  function prepareHighResImage(file) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const reader = new FileReader();
@@ -223,13 +267,20 @@
       reader.onerror = reject;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_W = 1280;
+        const MAX_DIM = 2048;
         let w = img.width, h = img.height;
-        if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+          else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+        }
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+        lastImageDataUrl = dataUrl;
+        document.getElementById('reviewImgBtn').classList.remove('hidden');
         resolve(dataUrl.split(',')[1]);
       };
       img.onerror = reject;
@@ -237,7 +288,7 @@
     });
   }
 
-  // 2. قراءة الصورة مع ضغط + تبديل تلقائي للنماذج
+  // 2. قراءة فائقة الدقة مع قواعد صارمة للأسماء الجزائرية والأرقام
   async function handleImage(input) {
     const file = input.files[0];
     input.value = '';
@@ -249,10 +300,21 @@
       return;
     }
 
-    showStatus('⚡ جاري ضغط الصورة وقراءتها...', 'info');
+    showStatus('🔍 جاري تحليل الصورة بدقة عالية وتدقيق الأسماء والنقاط...', 'info');
+
+    const promptText = `أنت مدقق إداري وخبير في اللغة العربية والألقاب والأسماء الجزائرية وكشوف النقاط المدرسية في الجزائر.
+مهمتك: استخراج جدول التلاميذ والنقاط من هذه الصورة بدقة 100% دون أي تخمين.
+القواعد الصارمة:
+1. اقرأ اللقب والاسم باللغة العربية بدقة شديدة مع الانتباه التام لنقاط الحروف (ت/ث/ب/ن/ي، ج/ح/خ، د/ذ، ر/ز، س/ش، ص/ض، ط/ظ، ع/غ، ف/ق).
+2. اقرأ النقاط بدقة تامة (أرقام بين 0 و 20، قد تحتوي على فواصل مثل 12.5 أو 14.25 أو 14,50 — حوّل الفاصلة إلى نقطة مثل 14.5).
+3. حافظ على الترتيب الدقيق لكل صف حتى لا تختلط نقطة تلميذ مع تلميذ آخر.
+4. إذا كانت خانة فارغة في الصورة اتركها "".
+5. إذا كان هناك اسم أو رقم غير واضح أو مشكوك فيه، ضع "review": true لذلك التلميذ، وإلا ضع "review": false.
+أرجع مصفوفة JSON فقط بهذا الشكل:
+[{"name":"اللقب والاسم","eval":15,"test":14.5,"exam":16,"review":false}]`;
 
     try {
-      const base64 = await compressImage(file);
+      const base64 = await prepareHighResImage(file);
       const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
       let lastError = 'تعذر الاتصال بالخادم';
       let successData = null;
@@ -260,7 +322,7 @@
       for (const model of models) {
         try {
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 45000);
+          const timeout = setTimeout(() => controller.abort(), 50000);
           const response = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
             {
@@ -268,9 +330,13 @@
               headers: { 'Content-Type': 'application/json' },
               signal: controller.signal,
               body: JSON.stringify({
+                generationConfig: {
+                  temperature: 0,
+                  responseMimeType: "application/json"
+                },
                 contents: [{
                   parts: [
-                    { text: 'استخرج قائمة التلاميذ والنقاط من هذه الصورة وأرجع النتيجة بصيغة JSON فقط كمصفوفة كائنات بهذا الشكل: [{"name":"اللقب والاسم","eval":15,"test":14,"exam":16}]. إذا لم توجد نقطة اتركها "". لا تضف أي نص خارج JSON.' },
+                    { text: promptText },
                     { inline_data: { mime_type: 'image/jpeg', data: base64 } }
                   ]
                 }]
@@ -300,16 +366,32 @@
       }
 
       const cls = document.getElementById('classSelect').value;
-      students.forEach(s => db[cls].push({ name: s.name || '', eval: s.eval ?? '', test: s.test ?? '', exam: s.exam ?? '' }));
+      let reviewCount = 0;
+      students.forEach(s => {
+        const needsRev = Boolean(s.review);
+        if (needsRev) reviewCount++;
+        db[cls].push({
+          name: (s.name || '').trim(),
+          eval: sanitizeGrade(s.eval),
+          test: sanitizeGrade(s.test),
+          exam: sanitizeGrade(s.exam),
+          review: needsRev
+        });
+      });
       saveDB(); renderTable();
-      showStatus(`✅ تم استخراج وإضافة ${students.length} تلميذاً بنجاح!`, 'ok');
+
+      if (reviewCount > 0) {
+        showStatus(`✅ تم استخراج ${students.length} تلميذاً. ⚠️ يوجد ${reviewCount} صف/صفوف باللون الأصفر يُنصح بتدقيقها عبر زر "عرض الصورة".`, 'ok');
+      } else {
+        showStatus(`✅ تم استخراج ${students.length} تلميذاً بدقة عالية! يمكنك الضغط على "👁️ عرض الصورة للمراجعة" للتأكد.`, 'ok');
+      }
 
     } catch (err) {
       showStatus('❌ تعذر قراءة الصورة: ' + err.message, 'err');
     }
   }
 
-  // 3. استيراد مباشر وفوري من ملف Excel (بدون إنترنت)
+  // 3. استيراد Excel
   function importExcel(input) {
     const file = input.files[0];
     input.value = '';
@@ -330,16 +412,12 @@
           const textCells = row.filter(c => typeof c === 'string' && c.trim().length > 2 && !/اللقب|الاسم|التلميذ|الرقم|المعدل|التقدير/i.test(c));
           if (textCells.length > 0) {
             const fullName = textCells.slice(0, 2).join(' ').trim();
-            db[cls].push({ name: fullName, eval: '', test: '', exam: '' });
+            db[cls].push({ name: fullName, eval: '', test: '', exam: '', review: false });
             count++;
           }
         });
-        if (count === 0) {
-          showStatus('⚠️ لم يتم العثور على أسماء في هذا الملف.', 'err');
-        } else {
-          saveDB(); renderTable();
-          showStatus(`✅ تم استيراد ${count} تلميذاً من ملف Excel فوراً!`, 'ok');
-        }
+        if (count === 0) showStatus('⚠️ لم يتم العثور على أسماء في هذا الملف.', 'err');
+        else { saveDB(); renderTable(); showStatus(`✅ تم استيراد ${count} تلميذاً من ملف Excel فوراً!`, 'ok'); }
       } catch (err) {
         showStatus('❌ خطأ في قراءة ملف Excel: ' + err.message, 'err');
       }
@@ -361,7 +439,7 @@
       const text = e.results[0][0].transcript;
       const nums = text.match(/\d+(\.\d+)?/g) || [];
       const name = text.replace(/\d+(\.\d+)?/g, '').trim();
-      addStudent(name, nums[0] || '', nums[1] || '', nums[2] || '');
+      addStudent(name, sanitizeGrade(nums[0]), sanitizeGrade(nums[1]), sanitizeGrade(nums[2]));
       showStatus(`✅ تمت الإضافة بالصوت: ${text}`, 'ok');
     };
     rec.onerror = (e) => showStatus('❌ خطأ في الميكروفون: ' + e.error, 'err');
