@@ -3,38 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مساعد الأستاذ</title>
+  <title>مساعد الأستاذ - متوافق مع الرقمنة</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --danger: #dc2626; --warn-bg: #fef9c3; --warn-border: #eab308; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
     header { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    header h1 { margin: 0; font-size: 18px; }
+    header h1 { margin: 0; font-size: 17px; }
     .icon-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-    .container { padding: 12px; max-width: 850px; margin: auto; }
+    .container { padding: 12px; max-width: 900px; margin: auto; }
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    select, input[type="text"], input[type="password"], input[type="number"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; width: 100%; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; flex: 1; text-align: center; min-width: 110px; }
+    select, input[type="text"], input[type="password"], input[type="number"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 100%; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; flex: 1; text-align: center; min-width: 115px; }
     .btn:active { opacity: 0.85; }
     .btn-sec { background: #334155; }
     .btn-blue { background: #0284c7; }
     .btn-warn { background: #d97706; }
     .btn-green { background: #16a34a; }
     .btn-danger { background: var(--danger); }
-    .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 14px; display: none; line-height: 1.5; }
+    .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; display: none; line-height: 1.5; }
     .status.info { background: #e0f2fe; color: #0369a1; display: block; }
     .status.err { background: #fee2e2; color: #b91c1c; display: block; }
     .status.ok { background: #dcfce7; color: #15803d; display: block; }
+    .sheet-title { font-size: 12.5px; color: #0f766e; background: #f0fdfa; padding: 8px 10px; border-radius: 8px; margin-top: 8px; border: 1px solid #ccfbf1; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #e2e8f0; padding: 5px 4px; text-align: center; white-space: nowrap; }
     th { background: #f8fafc; font-weight: bold; }
-    td input[type="number"] { width: 68px; padding: 6px 3px; text-align: center; font-size: 14px; font-weight: bold; direction: ltr; }
-    td.name-col input { width: 165px; padding: 6px 8px; text-align: right; font-size: 14px; }
+    td input[type="number"] { width: 66px; padding: 6px 3px; text-align: center; font-size: 14px; font-weight: bold; direction: ltr; }
+    td.name-col input { width: 155px; padding: 6px 8px; text-align: right; font-size: 13.5px; }
     tr.needs-review { background-color: var(--warn-bg); }
     tr.needs-review input { border-color: var(--warn-border); background: #fffbeb; }
-    .review-badge { font-size: 11px; color: #854d0e; display: block; margin-top: 2px; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
     .modal-content { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
@@ -45,37 +45,38 @@
 <body>
 
 <header>
-  <h1>📘 مساعد الأستاذ</h1>
+  <h1>📘 مساعد الأستاذ (الرقمنة)</h1>
   <button class="icon-btn" onclick="openSettings()">⚙️ الإعدادات</button>
 </header>
 
 <div class="container">
-  <!-- اختيار القسم -->
+  <!-- اختيار الفوج / الورقة -->
   <div class="card">
     <div class="row">
       <select id="classSelect" onchange="renderTable()" style="flex: 2;"></select>
       <button class="btn" onclick="addClass()" style="flex: 1;">+ قسم جديد</button>
     </div>
+    <div id="sheetInfo" class="sheet-title hidden"></div>
   </div>
 
-  <!-- أدوات الإدخال -->
+  <!-- أدوات الإدخال والتصدير -->
   <div class="card">
     <div class="row">
-      <button class="btn" onclick="document.getElementById('camInput').click()">📷 تصوير القائمة</button>
-      <button class="btn btn-sec" onclick="document.getElementById('galInput').click()">🖼️ سحب صورة</button>
+      <button class="btn btn-blue" onclick="document.getElementById('excelInput').click()">📥 استيراد ملف الرقمنة (Excel)</button>
+      <button class="btn btn-green" onclick="exportExcel()">📊 تصدير جاهز للرقمنة</button>
     </div>
     <div class="row" style="margin-top: 8px;">
-      <button class="btn btn-blue" onclick="document.getElementById('excelInput').click()">📥 استيراد Excel</button>
+      <button class="btn" onclick="document.getElementById('camInput').click()">📷 تصوير النقاط</button>
+      <button class="btn btn-sec" onclick="document.getElementById('galInput').click()">🖼️ سحب صورة</button>
       <button class="btn btn-warn" onclick="startVoice()">🎤 إملاء صوتي</button>
     </div>
     <div class="row" style="margin-top: 8px;">
-      <button class="btn btn-green" onclick="exportExcel()">📊 تصدير Excel</button>
       <button class="btn btn-sec hidden" id="reviewImgBtn" onclick="openPreview()">👁️ عرض الصورة للمراجعة</button>
     </div>
 
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="handleImage(this)" />
     <input type="file" id="galInput" accept="image/*" class="hidden" onchange="handleImage(this)" />
-    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcel(this)" />
+    <input type="file" id="excelInput" accept=".xlsx,.xls" class="hidden" onchange="importRaqmanaExcel(this)" />
 
     <div id="statusBox" class="status"></div>
   </div>
@@ -86,7 +87,7 @@
       <strong id="studentCount">عدد التلاميذ: 0</strong>
       <div class="row" style="gap: 6px;">
         <button class="btn" style="flex:0; padding:6px 12px;" onclick="addStudent()">+ تلميذ</button>
-        <button class="btn btn-danger" style="flex:0; padding:6px 10px;" onclick="clearClass()">مسح القسم</button>
+        <button class="btn btn-danger" style="flex:0; padding:6px 10px;" onclick="clearClass()">مسح القائمة</button>
       </div>
     </div>
     <table>
@@ -94,11 +95,11 @@
         <tr>
           <th>#</th>
           <th>اللقب والاسم</th>
-          <th>تقويم</th>
-          <th>فرض</th>
-          <th>اختبار</th>
+          <th>التقويم (01)</th>
+          <th>الفرض (04)</th>
+          <th>الاختبار (09)</th>
           <th>المعدل</th>
-          <th>التقدير</th>
+          <th>التقديرات (obs)</th>
           <th>حذف</th>
         </tr>
       </thead>
@@ -111,7 +112,7 @@
 <div class="modal" id="settingsModal">
   <div class="modal-content">
     <h3 style="margin-top:0;">⚙️ إعدادات الذكاء الاصطناعي</h3>
-    <p style="font-size:13px; color:#475569;">مفتاح <strong>Gemini API</strong> لقراءة الصور بدقة عالية:</p>
+    <p style="font-size:13px; color:#475569;">مفتاح <strong>Gemini API</strong> لقراءة النقاط من الصور:</p>
     <input type="password" id="apiKeyInput" placeholder="أدخل المفتاح هنا..." />
     <div class="row" style="margin-top:12px;">
       <button class="btn" onclick="saveSettings()">حفظ المفتاح</button>
@@ -120,23 +121,28 @@
   </div>
 </div>
 
-<!-- نافذة معاينة الصورة الأصلية للمراجعة -->
+<!-- نافذة معاينة الصورة -->
 <div class="modal" id="previewModal" onclick="if(event.target===this) closePreview()">
   <div class="modal-content">
     <div class="row" style="justify-content: space-between;">
       <h3 style="margin:0;">👁️ الصورة الأصلية للتدقيق</h3>
       <button class="btn btn-sec" style="flex:0; padding:6px 12px;" onclick="closePreview()">إغلاق</button>
     </div>
-    <img id="previewImg" src="" alt="الصورة الممسوحة" />
+    <img id="previewImg" src="" alt="الصورة" />
   </div>
 </div>
 
 <script>
-  let db = JSON.parse(localStorage.getItem('mosaed_db') || '{"1م1":[]}');
+  // بنية التخزين تدعم أوراق الرقمنة الرسمية مع الحفاظ على الترويسة (الأسطر 1-8)
+  let db = JSON.parse(localStorage.getItem('mosaed_raqmana_db') || '{"1م1":{"label":"القسم: 1م1","headerRows":null,"students":[]}}');
   let apiKey = localStorage.getItem('mosaed_gemini_key') || '';
   let lastImageDataUrl = '';
+  let uploadedFileName = localStorage.getItem('mosaed_file_name') || 'نقاط_الرقمنة.xlsx';
 
-  function saveDB() { localStorage.setItem('mosaed_db', JSON.stringify(db)); }
+  function saveDB() {
+    localStorage.setItem('mosaed_raqmana_db', JSON.stringify(db));
+    localStorage.setItem('mosaed_file_name', uploadedFileName);
+  }
 
   function showStatus(msg, type = 'info') {
     const box = document.getElementById('statusBox');
@@ -146,29 +152,33 @@
 
   function initClasses() {
     const sel = document.getElementById('classSelect');
+    const prev = sel.value;
     sel.innerHTML = '';
-    Object.keys(db).forEach(cls => {
+    Object.keys(db).forEach(key => {
       const opt = document.createElement('option');
-      opt.value = cls; opt.textContent = 'القسم: ' + cls;
+      opt.value = key;
+      opt.textContent = db[key].label || key;
       sel.appendChild(opt);
     });
+    if (prev && db[prev]) sel.value = prev;
     renderTable();
   }
 
   function addClass() {
-    const name = prompt('أدخل اسم القسم (مثلاً: 4م2):');
+    const name = prompt('أدخل اسم القسم (مثلاً: 4م2 - تاريخ وجغرافيا):');
     if (name && name.trim()) {
-      if (!db[name.trim()]) db[name.trim()] = [];
+      const k = name.trim();
+      if (!db[k]) db[k] = { label: k, headerRows: null, students: [] };
       saveDB(); initClasses();
-      document.getElementById('classSelect').value = name.trim();
+      document.getElementById('classSelect').value = k;
       renderTable();
     }
   }
 
   function clearClass() {
     const cls = document.getElementById('classSelect').value;
-    if (confirm(`هل تريد مسح جميع تلاميذ القسم ${cls}؟`)) {
-      db[cls] = [];
+    if (confirm('هل تريد مسح جميع التلاميذ في هذه القائمة؟')) {
+      db[cls].students = [];
       saveDB(); renderTable();
     }
   }
@@ -181,7 +191,7 @@
   }
 
   function getRemark(avg) {
-    if (isNaN(avg)) return '-';
+    if (isNaN(avg)) return '';
     if (avg >= 18) return 'ممتاز';
     if (avg >= 16) return 'جيد جداً';
     if (avg >= 14) return 'جيد';
@@ -192,28 +202,40 @@
 
   function renderTable() {
     const cls = document.getElementById('classSelect').value;
-    const list = db[cls] || [];
+    const sheetObj = db[cls] || { students: [] };
+    const list = sheetObj.students || [];
+
+    const infoBox = document.getElementById('sheetInfo');
+    if (sheetObj.fullTitle) {
+      infoBox.textContent = sheetObj.fullTitle;
+      infoBox.classList.remove('hidden');
+    } else {
+      infoBox.classList.add('hidden');
+    }
+
     document.getElementById('studentCount').textContent = 'عدد التلاميذ: ' + list.length;
     const tbody = document.getElementById('tbody');
     tbody.innerHTML = '';
+
     list.forEach((st, i) => {
-      const evalG = parseFloat(st.eval) || 0;
-      const testG = parseFloat(st.test) || 0;
-      const examG = parseFloat(st.exam) || 0;
-      const avg = ((evalG + testG + (examG * 2)) / 4).toFixed(2);
+      const evalG = parseFloat(st.eval);
+      const testG = parseFloat(st.test);
+      const examG = parseFloat(st.exam);
+      const hasAny = !isNaN(evalG) || !isNaN(testG) || !isNaN(examG);
+      const avg = hasAny ? (((evalG || 0) + (testG || 0) + ((examG || 0) * 2)) / 4).toFixed(2) : '-';
+      const remark = st.obs || (hasAny ? getRemark(parseFloat(avg)) : '');
+
+      const fullName = st.nom ? `${st.nom} ${st.prenom || ''}`.trim() : (st.name || '');
       const tr = document.createElement('tr');
       if (st.review) tr.className = 'needs-review';
       tr.innerHTML = `
         <td>${i + 1}</td>
-        <td class="name-col">
-          <input type="text" value="${st.name || ''}" onchange="updateSt(${i},'name',this.value)">
-          ${st.review ? '<span class="review-badge">⚠️ يرجى تدقيق هذا الصف</span>' : ''}
-        </td>
+        <td class="name-col"><input type="text" value="${fullName}" onchange="updateName(${i}, this.value)"></td>
         <td><input type="number" step="0.25" min="0" max="20" value="${st.eval ?? ''}" onchange="updateSt(${i},'eval',this.value)"></td>
         <td><input type="number" step="0.25" min="0" max="20" value="${st.test ?? ''}" onchange="updateSt(${i},'test',this.value)"></td>
         <td><input type="number" step="0.25" min="0" max="20" value="${st.exam ?? ''}" onchange="updateSt(${i},'exam',this.value)"></td>
         <td><strong>${avg}</strong></td>
-        <td>${getRemark(parseFloat(avg))}</td>
+        <td>${remark}</td>
         <td><button class="btn-danger" style="border:none;color:#fff;border-radius:6px;padding:5px 8px;" onclick="delSt(${i})">✕</button></td>
       `;
       tbody.appendChild(tr);
@@ -222,20 +244,39 @@
 
   function addStudent(name = '', ev = '', te = '', ex = '') {
     const cls = document.getElementById('classSelect').value;
-    db[cls].push({ name, eval: ev, test: te, exam: ex, review: false });
+    const parts = name.trim().split(/\s+/);
+    db[cls].students.push({
+      matricule: '', nom: parts[0] || '', prenom: parts.slice(1).join(' '), date_n: '',
+      name: name.trim(), eval: ev, test: te, exam: ex, obs: '', review: false
+    });
     saveDB(); renderTable();
+  }
+
+  function updateName(i, val) {
+    const cls = document.getElementById('classSelect').value;
+    const st = db[cls].students[i];
+    const parts = val.trim().split(/\s+/);
+    st.nom = parts[0] || '';
+    st.prenom = parts.slice(1).join(' ');
+    st.name = val.trim();
+    st.review = false;
+    saveDB();
   }
 
   function updateSt(i, field, val) {
     const cls = document.getElementById('classSelect').value;
-    db[cls][i][field] = (field === 'name') ? val : sanitizeGrade(val);
-    db[cls][i].review = false; // بمجرد تعديل الأستاذ للصف يزول تنبيه التدقيق
+    const st = db[cls].students[i];
+    st[field] = sanitizeGrade(val);
+    st.review = false;
+    // تحديث التقدير تلقائياً عند تغيير النقاط
+    const avg = (((parseFloat(st.eval)||0) + (parseFloat(st.test)||0) + ((parseFloat(st.exam)||0)*2))/4);
+    st.obs = getRemark(avg);
     saveDB(); renderTable();
   }
 
   function delSt(i) {
     const cls = document.getElementById('classSelect').value;
-    db[cls].splice(i, 1);
+    db[cls].students.splice(i, 1);
     saveDB(); renderTable();
   }
 
@@ -258,7 +299,128 @@
   }
   function closePreview() { document.getElementById('previewModal').classList.remove('open'); }
 
-  // 1. معالجة الصورة بدقة عالية (2048px و 90% جودة) للحفاظ على وضوح النقاط العربية والأرقام
+  // 1. استيراد ملف الرقمنة الرسمي بجميع أوراقه (Sheets)
+  function importRaqmanaExcel(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      showStatus('⚠️ يرجى الاتصال بالإنترنت مرة واحدة لتحميل مكتبة Excel.', 'err');
+      return;
+    }
+
+    uploadedFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        let importedSheets = 0;
+        let totalStudents = 0;
+        const newDB = {};
+
+        wb.SheetNames.forEach(sheetName => {
+          const ws = wb.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (rows.length < 9) return;
+
+          // التحقق من وجود سطر الرقمنة (matricule)
+          const techRowIdx = rows.findIndex(r => String(r[0]).toLowerCase().includes('matricule'));
+          if (techRowIdx === -1) return;
+
+          const startIdx = techRowIdx + 2; // التلاميذ يبدؤون بعد سطر العناوين العربية
+          const headerRows = rows.slice(0, startIdx);
+          const fullTitle = String(rows[4]?.[0] || '').trim();
+
+          // استخراج اسم الفوج والمادة لتسمية جميلة في القائمة
+          let shortLabel = sheetName;
+          const classMatch = fullTitle.match(/الفوج التربوي\s*:\s*([^:]+?)مادة/);
+          const subjMatch = fullTitle.match(/مادة\s*:\s*(.+)$/);
+          if (classMatch && subjMatch) {
+            shortLabel = `${classMatch[1].trim()} - ${subjMatch[1].trim()}`;
+          }
+
+          const students = [];
+          for (let r = startIdx; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row[0] && !row[1]) continue;
+            students.push({
+              matricule: String(row[0] || ''),
+              nom: String(row[1] || '').trim(),
+              prenom: String(row[2] || '').trim(),
+              date_n: String(row[3] || ''),
+              eval: sanitizeGrade(row[4]),
+              test: sanitizeGrade(row[5]),
+              exam: sanitizeGrade(row[6]),
+              obs: String(row[7] || ''),
+              review: false
+            });
+          }
+
+          if (students.length > 0) {
+            newDB[sheetName] = { label: shortLabel, fullTitle, headerRows, students };
+            importedSheets++;
+            totalStudents += students.length;
+          }
+        });
+
+        if (importedSheets === 0) {
+          showStatus('⚠️ لم يتم التعرف على بنية ملف الرقمنة. تأكد من اختيار ملف الإكسال الرسمي.', 'err');
+        } else {
+          db = newDB;
+          saveDB();
+          initClasses();
+          showStatus(`✅ تم استيراد ملف الرقمنة بنجاح! (${importedSheets} أوراق/أقسام، بإجمالي ${totalStudents} تلميذاً بأسمائهم الرسمية).`, 'ok');
+        }
+      } catch (err) {
+        showStatus('❌ خطأ في قراءة الملف: ' + err.message, 'err');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // 2. تصدير ملف Excel مطابق 100% لقالب الرقمنة (جميع الأوراق)
+  function exportExcel() {
+    if (typeof XLSX === 'undefined') {
+      showStatus('⚠️ تحقق من اتصال الإنترنت لتحميل مكتبة Excel.', 'err');
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    Object.keys(db).forEach(sheetKey => {
+      const sheetObj = db[sheetKey];
+      let aoa = [];
+      if (sheetObj.headerRows && sheetObj.headerRows.length > 0) {
+        // الحفاظ على الترويسة الرسمية للرقمنة كما هي
+        aoa = sheetObj.headerRows.map(r => [...r]);
+        sheetObj.students.forEach(st => {
+          const hasAny = st.eval !== '' || st.test !== '' || st.exam !== '';
+          const avg = hasAny ? (((parseFloat(st.eval)||0) + (parseFloat(st.test)||0) + ((parseFloat(st.exam)||0)*2))/4) : NaN;
+          const obs = st.obs || (hasAny ? getRemark(avg) : '');
+          aoa.push([
+            st.matricule || '',
+            st.nom || '',
+            st.prenom || '',
+            st.date_n || '',
+            st.eval === '' ? '' : Number(st.eval),
+            st.test === '' ? '' : Number(st.test),
+            st.exam === '' ? '' : Number(st.exam),
+            obs
+          ]);
+        });
+      } else {
+        aoa.push(['الرقم', 'اللقب', 'الاسم', 'التقويم', 'الفرض', 'الاختبار', 'المعدل', 'التقديرات']);
+        sheetObj.students.forEach((st, i) => {
+          const avg = (((parseFloat(st.eval)||0) + (parseFloat(st.test)||0) + ((parseFloat(st.exam)||0)*2))/4).toFixed(2);
+          aoa.push([i+1, st.nom || st.name, st.prenom || '', st.eval, st.test, st.exam, avg, st.obs || getRemark(parseFloat(avg))]);
+        });
+      }
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      XLSX.utils.book_append_sheet(wb, ws, sheetKey.substring(0, 31));
+    });
+    XLSX.writeFile(wb, `مكتمل_${uploadedFileName}`);
+    showStatus('✅ تم تصدير ملف الرقمنة بجميع الأقسام والنقاط جاهزاً للرفع!', 'ok');
+  }
+
+  // 3. معالجة الصورة بدقة عالية (2048px)
   function prepareHighResImage(file) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -288,7 +450,7 @@
     });
   }
 
-  // 2. قراءة فائقة الدقة مع قواعد صارمة للأسماء الجزائرية والأرقام
+  // 4. قراءة النقاط من الصورة وربطها بالأسماء الرسمية الموجودة
   async function handleImage(input) {
     const file = input.files[0];
     input.value = '';
@@ -300,18 +462,23 @@
       return;
     }
 
-    showStatus('🔍 جاري تحليل الصورة بدقة عالية وتدقيق الأسماء والنقاط...', 'info');
+    const cls = document.getElementById('classSelect').value;
+    const existingList = db[cls].students || [];
+    const hasOfficialList = existingList.length > 0;
 
-    const promptText = `أنت مدقق إداري وخبير في اللغة العربية والألقاب والأسماء الجزائرية وكشوف النقاط المدرسية في الجزائر.
-مهمتك: استخراج جدول التلاميذ والنقاط من هذه الصورة بدقة 100% دون أي تخمين.
-القواعد الصارمة:
-1. اقرأ اللقب والاسم باللغة العربية بدقة شديدة مع الانتباه التام لنقاط الحروف (ت/ث/ب/ن/ي، ج/ح/خ، د/ذ، ر/ز، س/ش، ص/ض، ط/ظ، ع/غ، ف/ق).
-2. اقرأ النقاط بدقة تامة (أرقام بين 0 و 20، قد تحتوي على فواصل مثل 12.5 أو 14.25 أو 14,50 — حوّل الفاصلة إلى نقطة مثل 14.5).
-3. حافظ على الترتيب الدقيق لكل صف حتى لا تختلط نقطة تلميذ مع تلميذ آخر.
-4. إذا كانت خانة فارغة في الصورة اتركها "".
-5. إذا كان هناك اسم أو رقم غير واضح أو مشكوك فيه، ضع "review": true لذلك التلميذ، وإلا ضع "review": false.
-أرجع مصفوفة JSON فقط بهذا الشكل:
-[{"name":"اللقب والاسم","eval":15,"test":14.5,"exam":16,"review":false}]`;
+    showStatus('🔍 جاري قراءة النقاط من الصورة بدقة عالية...', 'info');
+
+    const officialNamesHint = hasOfficialList
+      ? `\nملاحظة هامة: القائمة الرسمية للتلاميذ في هذا القسم هي:\n` + existingList.map((s, idx) => `${idx+1}. ${s.nom} ${s.prenom}`).join('\n') + `\nطابق كل صف في الصورة مع الاسم الصحيح من القائمة الرسمية وأعد النقاط بدقة.`
+      : '';
+
+    const promptText = `أنت مدقق إداري وخبير في كشوف النقاط المدرسية الجزائرية.
+استخرج قائمة التلاميذ والنقاط من هذه الصورة بدقة 100% دون تخمين.${officialNamesHint}
+القواعد:
+1. النقاط بين 0 و 20 (حوّل الفاصلة إلى نقطة مثل 14.5).
+2. إذا كانت خانة فارغة اتركها "".
+3. إذا كان رقم غير واضح ضع "review": true.
+أرجع JSON فقط: [{"name":"اللقب والاسم","eval":15,"test":14.5,"exam":16,"review":false}]`;
 
     try {
       const base64 = await prepareHighResImage(file);
@@ -330,10 +497,7 @@
               headers: { 'Content-Type': 'application/json' },
               signal: controller.signal,
               body: JSON.stringify({
-                generationConfig: {
-                  temperature: 0,
-                  responseMimeType: "application/json"
-                },
+                generationConfig: { temperature: 0, responseMimeType: "application/json" },
                 contents: [{
                   parts: [
                     { text: promptText },
@@ -357,110 +521,74 @@
       }
 
       if (!successData) throw new Error(lastError);
+      const extracted = JSON.parse(successData.replace(/```json|```/g, '').trim());
+      if (!Array.isArray(extracted) || extracted.length === 0) throw new Error('لم يتم العثور على بيانات واضحة.');
 
-      const rawText = successData.replace(/```json|```/g, '').trim();
-      const students = JSON.parse(rawText);
-
-      if (!Array.isArray(students) || students.length === 0) {
-        throw new Error('لم يتم العثور على أسماء واضحة في الصورة.');
-      }
-
-      const cls = document.getElementById('classSelect').value;
-      let reviewCount = 0;
-      students.forEach(s => {
-        const needsRev = Boolean(s.review);
-        if (needsRev) reviewCount++;
-        db[cls].push({
-          name: (s.name || '').trim(),
-          eval: sanitizeGrade(s.eval),
-          test: sanitizeGrade(s.test),
-          exam: sanitizeGrade(s.exam),
-          review: needsRev
+      if (hasOfficialList) {
+        // تحديث نقاط التلاميذ الرسميين دون المساس بأسمائهم الرسمية
+        let matched = 0;
+        extracted.forEach((ex, idx) => {
+          const target = existingList.find(st => `${st.nom} ${st.prenom}`.trim() === (ex.name || '').trim()) || existingList[idx];
+          if (target) {
+            if (ex.eval !== '' && ex.eval !== undefined) target.eval = sanitizeGrade(ex.eval);
+            if (ex.test !== '' && ex.test !== undefined) target.test = sanitizeGrade(ex.test);
+            if (ex.exam !== '' && ex.exam !== undefined) target.exam = sanitizeGrade(ex.exam);
+            target.review = Boolean(ex.review);
+            const avg = (((parseFloat(target.eval)||0) + (parseFloat(target.test)||0) + ((parseFloat(target.exam)||0)*2))/4);
+            target.obs = getRemark(avg);
+            matched++;
+          }
         });
-      });
-      saveDB(); renderTable();
-
-      if (reviewCount > 0) {
-        showStatus(`✅ تم استخراج ${students.length} تلميذاً. ⚠️ يوجد ${reviewCount} صف/صفوف باللون الأصفر يُنصح بتدقيقها عبر زر "عرض الصورة".`, 'ok');
+        saveDB(); renderTable();
+        showStatus(`✅ تم تحديث نقاط ${matched} تلميذاً مع الحفاظ على أسمائهم الرسمية في الرقمنة!`, 'ok');
       } else {
-        showStatus(`✅ تم استخراج ${students.length} تلميذاً بدقة عالية! يمكنك الضغط على "👁️ عرض الصورة للمراجعة" للتأكد.`, 'ok');
+        extracted.forEach(s => {
+          const parts = (s.name || '').trim().split(/\s+/);
+          db[cls].students.push({
+            matricule: '', nom: parts[0] || '', prenom: parts.slice(1).join(' '), date_n: '',
+            eval: sanitizeGrade(s.eval), test: sanitizeGrade(s.test), exam: sanitizeGrade(s.exam),
+            obs: '', review: Boolean(s.review)
+          });
+        });
+        saveDB(); renderTable();
+        showStatus(`✅ تم استخراج ${extracted.length} تلميذاً بنجاح!`, 'ok');
       }
-
     } catch (err) {
       showStatus('❌ تعذر قراءة الصورة: ' + err.message, 'err');
     }
   }
 
-  // 3. استيراد Excel
-  function importExcel(input) {
-    const file = input.files[0];
-    input.value = '';
-    if (!file) return;
-    if (typeof XLSX === 'undefined') {
-      showStatus('⚠️ يرجى الاتصال بالإنترنت مرة واحدة لتحميل مكتبة Excel.', 'err');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        const cls = document.getElementById('classSelect').value;
-        let count = 0;
-        rows.forEach((row) => {
-          const textCells = row.filter(c => typeof c === 'string' && c.trim().length > 2 && !/اللقب|الاسم|التلميذ|الرقم|المعدل|التقدير/i.test(c));
-          if (textCells.length > 0) {
-            const fullName = textCells.slice(0, 2).join(' ').trim();
-            db[cls].push({ name: fullName, eval: '', test: '', exam: '', review: false });
-            count++;
-          }
-        });
-        if (count === 0) showStatus('⚠️ لم يتم العثور على أسماء في هذا الملف.', 'err');
-        else { saveDB(); renderTable(); showStatus(`✅ تم استيراد ${count} تلميذاً من ملف Excel فوراً!`, 'ok'); }
-      } catch (err) {
-        showStatus('❌ خطأ في قراءة ملف Excel: ' + err.message, 'err');
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  }
-
-  // 4. الإملاء الصوتي
+  // 5. الإملاء الصوتي (يبحث عن التلميذ في القائمة الرسمية أو يضيفه)
   function startVoice() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      showStatus('❌ الإملاء الصوتي غير مدعوم في متصفح هذا الهاتف.', 'err');
+      showStatus('❌ الإملاء الصوتي غير مدعوم في هذا الهاتف.', 'err');
       return;
     }
     const rec = new SpeechRecognition();
     rec.lang = 'ar-DZ';
-    showStatus('🎤 تحدث الآن (مثلاً: بن علي محمد 15 14 16)...', 'info');
+    showStatus('🎤 انطق اسم التلميذ والنقاط (مثلاً: بن شعبان 15 14 16)...', 'info');
     rec.onresult = (e) => {
       const text = e.results[0][0].transcript;
       const nums = text.match(/\d+(\.\d+)?/g) || [];
-      const name = text.replace(/\d+(\.\d+)?/g, '').trim();
-      addStudent(name, sanitizeGrade(nums[0]), sanitizeGrade(nums[1]), sanitizeGrade(nums[2]));
-      showStatus(`✅ تمت الإضافة بالصوت: ${text}`, 'ok');
+      const spokenName = text.replace(/\d+(\.\d+)?/g, '').trim();
+      const cls = document.getElementById('classSelect').value;
+      const found = db[cls].students.find(st => `${st.nom} ${st.prenom}`.includes(spokenName));
+      if (found) {
+        if (nums[0]) found.eval = sanitizeGrade(nums[0]);
+        if (nums[1]) found.test = sanitizeGrade(nums[1]);
+        if (nums[2]) found.exam = sanitizeGrade(nums[2]);
+        const avg = (((parseFloat(found.eval)||0) + (parseFloat(found.test)||0) + ((parseFloat(found.exam)||0)*2))/4);
+        found.obs = getRemark(avg);
+        saveDB(); renderTable();
+        showStatus(`✅ تم تحديث نقاط (${found.nom} ${found.prenom}) بالصوت!`, 'ok');
+      } else {
+        addStudent(spokenName, sanitizeGrade(nums[0]), sanitizeGrade(nums[1]), sanitizeGrade(nums[2]));
+        showStatus(`✅ تمت الإضافة بالصوت: ${text}`, 'ok');
+      }
     };
     rec.onerror = (e) => showStatus('❌ خطأ في الميكروفون: ' + e.error, 'err');
     rec.start();
-  }
-
-  // 5. تصدير Excel
-  function exportExcel() {
-    const cls = document.getElementById('classSelect').value;
-    const rows = db[cls].map((st, i) => {
-      const avg = (((parseFloat(st.eval)||0) + (parseFloat(st.test)||0) + ((parseFloat(st.exam)||0)*2))/4).toFixed(2);
-      return { 'الرقم': i+1, 'اللقب والاسم': st.name, 'التقويم': st.eval, 'الفرض': st.test, 'الاختبار': st.exam, 'المعدل': avg, 'التقدير': getRemark(parseFloat(avg)) };
-    });
-    if (typeof XLSX !== 'undefined') {
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, cls);
-      XLSX.writeFile(wb, `نقاط_${cls}.xlsx`);
-    } else {
-      showStatus('⚠️ تحقق من اتصال الإنترنت لتحميل مكتبة Excel.', 'err');
-    }
   }
 
   initClasses();
