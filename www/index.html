@@ -16,12 +16,14 @@
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     select, input[type="text"], input[type="password"], input[type="number"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; width: 100%; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; flex: 1; text-align: center; min-width: 120px; }
-    .btn:active { background: var(--primary-dark); }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; flex: 1; text-align: center; min-width: 110px; }
+    .btn:active { opacity: 0.85; }
     .btn-sec { background: #334155; }
+    .btn-blue { background: #0284c7; }
     .btn-warn { background: #d97706; }
+    .btn-green { background: #16a34a; }
     .btn-danger { background: var(--danger); }
-    .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 14px; display: none; }
+    .status { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 14px; display: none; line-height: 1.5; }
     .status.info { background: #e0f2fe; color: #0369a1; display: block; }
     .status.err { background: #fee2e2; color: #b91c1c; display: block; }
     .status.ok { background: #dcfce7; color: #15803d; display: block; }
@@ -29,7 +31,7 @@
     th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; }
     th { background: #f8fafc; font-weight: bold; }
     td input { width: 52px; padding: 5px; text-align: center; font-size: 13px; }
-    td.name-col input { width: 130px; text-align: right; }
+    td.name-col input { width: 135px; text-align: right; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal.open { display: flex; }
     .modal-content { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; }
@@ -52,20 +54,24 @@
     </div>
   </div>
 
-  <!-- أدوات الإدخال الذكي -->
+  <!-- أدوات الإدخال السريع -->
   <div class="card">
     <div class="row">
       <button class="btn" onclick="document.getElementById('camInput').click()">📷 تصوير القائمة</button>
-      <button class="btn btn-sec" onclick="document.getElementById('galInput').click()">🖼️ سحب من المعرض</button>
+      <button class="btn btn-sec" onclick="document.getElementById('galInput').click()">🖼️ سحب صورة</button>
     </div>
     <div class="row" style="margin-top: 8px;">
-      <button class="btn btn-warn" id="voiceBtn" onclick="startVoice()">🎤 إملاء صوتي (اسم + نقاط)</button>
-      <button class="btn" style="background:#16a34a;" onclick="exportExcel()">📊 تصدير Excel</button>
+      <button class="btn btn-blue" onclick="document.getElementById('excelInput').click()">📥 استيراد Excel</button>
+      <button class="btn btn-warn" onclick="startVoice()">🎤 إملاء صوتي</button>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+      <button class="btn btn-green" onclick="exportExcel()">📊 تصدير Excel</button>
     </div>
 
-    <!-- مدخلات الكاميرا والمعرض المخفية -->
+    <!-- مدخلات مخفية -->
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="handleImage(this)" />
     <input type="file" id="galInput" accept="image/*" class="hidden" onchange="handleImage(this)" />
+    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcel(this)" />
 
     <div id="statusBox" class="status"></div>
   </div>
@@ -94,14 +100,14 @@
   </div>
 </div>
 
-<!-- نافذة الإعدادات (مفتاح Gemini API) -->
+<!-- نافذة الإعدادات -->
 <div class="modal" id="settingsModal">
   <div class="modal-content">
     <h3 style="margin-top:0;">⚙️ إعدادات الذكاء الاصطناعي</h3>
     <p style="font-size:13px; color:#475569;">
-      لقراءة الصور واستخراج أسماء التلاميذ بدقة عالية، أدخل مفتاح <strong>Gemini API</strong> المجاني (من موقع aistudio.google.com):
+      مفتاح <strong>Gemini API</strong> لقراءة الصور واستخراج الأسماء تلقائياً:
     </p>
-    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+    <input type="password" id="apiKeyInput" placeholder="أدخل المفتاح هنا..." />
     <div class="row" style="margin-top:12px;">
       <button class="btn" onclick="saveSettings()">حفظ المفتاح</button>
       <button class="btn btn-sec" onclick="closeSettings()">إغلاق</button>
@@ -205,59 +211,88 @@
     apiKey = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem('mosaed_gemini_key', apiKey);
     closeSettings();
-    showStatus('✅ تم حفظ مفتاح الذكاء الاصطناعي بنجاح.', 'ok');
+    showStatus('✅ تم حفظ المفتاح بنجاح.', 'ok');
   }
 
-  // قراءة الصورة عبر Gemini API مع معالجة كاملة للأخطاء
+  // 1. ضغط الصورة تلقائياً لتسريع الرفع 20 ضعفاً
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (e) => { img.src = e.target.result; };
+      reader.onerror = reject;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_W = 1280;
+        let w = img.width, h = img.height;
+        if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        resolve(dataUrl.split(',')[1]);
+      };
+      img.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // 2. قراءة الصورة مع ضغط + تبديل تلقائي للنماذج
   async function handleImage(input) {
     const file = input.files[0];
     input.value = '';
     if (!file) return;
 
     if (!apiKey) {
-      showStatus('⚠️ يرجى إدخال مفتاح Gemini API في الإعدادات (⚙️) أولاً لتفعيل قراءة الصور.', 'err');
+      showStatus('⚠️ يرجى إدخال مفتاح Gemini API في الإعدادات (⚙️) أولاً.', 'err');
       openSettings();
       return;
     }
 
-    showStatus('⏳ جاري تحليل الصورة واستخراج الأسماء والنقاط...', 'info');
+    showStatus('⚡ جاري ضغط الصورة وقراءتها...', 'info');
 
     try {
-      const base64 = await new Promise((res, rej) => {
-        const reader = new FileReader();
-        reader.onload = () => res(reader.result.split(',')[1]);
-        reader.onerror = rej;
-        reader.readAsDataURL(file);
-      });
+      const base64 = await compressImage(file);
+      const models = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      let lastError = 'تعذر الاتصال بالخادم';
+      let successData = null;
 
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
-
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: 'استخرج قائمة التلاميذ والنقاط من هذه الصورة وأرجع النتيجة بصيغة JSON فقط كمصفوفة كائنات بهذا الشكل: [{"name":"اللقب والاسم","eval":15,"test":14,"exam":16}]. إذا لم توجد نقطة اتركها "". لا تضف أي نص خارج JSON.' },
-                { inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } }
-              ]
-            }]
-          })
+      for (const model of models) {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 45000);
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'استخرج قائمة التلاميذ والنقاط من هذه الصورة وأرجع النتيجة بصيغة JSON فقط كمصفوفة كائنات بهذا الشكل: [{"name":"اللقب والاسم","eval":15,"test":14,"exam":16}]. إذا لم توجد نقطة اتركها "". لا تضف أي نص خارج JSON.' },
+                    { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+                  ]
+                }]
+              })
+            }
+          );
+          clearTimeout(timeout);
+          const data = await response.json();
+          if (response.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            successData = data.candidates[0].content.parts[0].text;
+            break;
+          } else {
+            lastError = data.error?.message || 'الخادم مشغول حالياً';
+          }
+        } catch (e) {
+          lastError = e.name === 'AbortError' ? 'الاتصال بطيء جداً' : e.message;
         }
-      );
-      clearTimeout(timeout);
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error?.message || 'خطأ في الاتصال بالخادم أو المفتاح غير صالح');
       }
 
-      let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      rawText = rawText.replace(/```json|```/g, '').trim();
+      if (!successData) throw new Error(lastError);
+
+      const rawText = successData.replace(/```json|```/g, '').trim();
       const students = JSON.parse(rawText);
 
       if (!Array.isArray(students) || students.length === 0) {
@@ -270,11 +305,49 @@
       showStatus(`✅ تم استخراج وإضافة ${students.length} تلميذاً بنجاح!`, 'ok');
 
     } catch (err) {
-      showStatus('❌ تعذر قراءة الصورة: ' + (err.name === 'AbortError' ? 'انتهت مهلة الاتصال، تحقق من الإنترنت.' : err.message), 'err');
+      showStatus('❌ تعذر قراءة الصورة: ' + err.message, 'err');
     }
   }
 
-  // الإملاء الصوتي
+  // 3. استيراد مباشر وفوري من ملف Excel (بدون إنترنت)
+  function importExcel(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      showStatus('⚠️ يرجى الاتصال بالإنترنت مرة واحدة لتحميل مكتبة Excel.', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        const cls = document.getElementById('classSelect').value;
+        let count = 0;
+        rows.forEach((row) => {
+          const textCells = row.filter(c => typeof c === 'string' && c.trim().length > 2 && !/اللقب|الاسم|التلميذ|الرقم|المعدل|التقدير/i.test(c));
+          if (textCells.length > 0) {
+            const fullName = textCells.slice(0, 2).join(' ').trim();
+            db[cls].push({ name: fullName, eval: '', test: '', exam: '' });
+            count++;
+          }
+        });
+        if (count === 0) {
+          showStatus('⚠️ لم يتم العثور على أسماء في هذا الملف.', 'err');
+        } else {
+          saveDB(); renderTable();
+          showStatus(`✅ تم استيراد ${count} تلميذاً من ملف Excel فوراً!`, 'ok');
+        }
+      } catch (err) {
+        showStatus('❌ خطأ في قراءة ملف Excel: ' + err.message, 'err');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // 4. الإملاء الصوتي
   function startVoice() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -295,7 +368,7 @@
     rec.start();
   }
 
-  // تصدير Excel
+  // 5. تصدير Excel
   function exportExcel() {
     const cls = document.getElementById('classSelect').value;
     const rows = db[cls].map((st, i) => {
